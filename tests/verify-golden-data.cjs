@@ -11,7 +11,7 @@ const crypto = require('node:crypto');
 const { parseArgs } = require('node:util');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
-const DEFAULT_MANIFEST = path.resolve('D:\\AI-Development\\reports\\JLPT_M1\\M1_BACKUP_MANIFEST.json');
+const DEFAULT_MANIFEST = path.resolve('D:\\AI-Development\\reports\\JLPT_M2\\GOLDEN_DATA_MANIFEST_V2.json');
 
 const EXCLUDED_DIRS = new Set(['.git', 'node_modules', 'tmp']);
 const EXCLUDED_ROOT_FILES = new Set(['package.json', 'package-lock.json']);
