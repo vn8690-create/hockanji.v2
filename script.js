@@ -364,6 +364,7 @@ function ClearAllTimers() {
 function ChuyenTab(idManHinh) {
     const dangLamThiThu = document.getElementById('man-lam-bai-test')?.classList.contains('active');
     if (dangLamThiThu && idManHinh !== 'man-lam-bai-test' && cheDoThiThuChuan && !testDaHetGio) LuuTienDoThiThu();
+    if (!['man-hoc-chi-tiet', 'man-luyen-viet'].includes(idManHinh)) dangHocTheoNgay = false;
     ClearAllTimers();
 
     document.querySelectorAll('.man-hinh').forEach(man => man.classList.remove('active'));
@@ -522,6 +523,7 @@ function ThoatHocChiTiet() {
 async function TaiDuLieuHoc(loaiHoc, tenFile) {
     loaiHocHienTai = loaiHoc;
     tenFileHienTai = tenFile; 
+    if (loaiHoc !== 'kanji') dangHocTheoNgay = false;
     
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
     if (loaiHoc === 'grammar') {
@@ -550,7 +552,7 @@ async function TaiDuLieuHoc(loaiHoc, tenFile) {
     if (loaiHoc === 'kanji') await NapBangHanVietToanCuc();
 
     // --- LOGIC ĐÁNH CHẶN THÔNG MINH CHO HỌC THEO NGÀY ---
-    if (dangHocTheoNgay) {
+    if (loaiHoc === 'kanji' && dangHocTheoNgay) {
         duLieuHienTai = duLieuCuaNgayHoc; // Ép app lấy đúng 10 từ vừa cắt thay vì load toàn bộ file
         indexHienTai = 0; 
         ChayDongThoiGianFlashcard();
@@ -1459,6 +1461,8 @@ async function KichHoatLamDe(theLoai) {
     } else if (theLoai === 'kanji') {
         if (['n5', 'n4'].includes(fileNguon)) fileNguon = `${fileNguon}_quiz`;
         if (fileNguon === 'n2') fileNguon = 'n2_moji_goi';
+    } else if (theLoai === 'tu-vung' && fileNguon !== 'n3') {
+        fileNguon = `${fileNguon}_moji_goi`;
     }
     
     const cauHoiTxt = document.getElementById('test-cau-hoi-text');
@@ -1466,6 +1470,10 @@ async function KichHoatLamDe(theLoai) {
 
     try {
         await NapBangHanVietToanCuc();
+        if (theLoai === 'tu-vung' && capDoTestChon.toLowerCase() === 'n3') {
+            TaoDeTracNghiem(ChuanHoaKhoTuVung(LayKhoTuVungN3()));
+            return;
+        }
         const response = await fetch(`./${fileNguon}.json?v=${new Date().getTime()}`);
         if (!response.ok) throw new Error();
         const data = await response.json();
@@ -1473,6 +1481,8 @@ async function KichHoatLamDe(theLoai) {
             const compoundResponse = await fetch(`./n1_moji_goi.json?v=${new Date().getTime()}`);
             if (!compoundResponse.ok) throw new Error();
             TaoDeTracNghiem([...LamSachKhoKanji(data,'n1'), ...await compoundResponse.json()]);
+        } else if (theLoai === 'tu-vung') {
+            TaoDeTracNghiem(ChuanHoaKhoTuVung(data));
         } else {
             TaoDeTracNghiem(theLoai === 'kanji' ? LamSachKhoKanji(data, capDoTestChon) : data);
         }
@@ -1687,8 +1697,9 @@ function TaoDeTracNghiem(khoGoc) {
                 cauHoi = `Chữ Kanji này có âm Hán Việt là gì: <br><span style="font-size:3.5rem; font-weight:bold; color:#fff;">${chuGoc}</span>`;
                 dapAnDung = (nghiaGoc.includes('(') && nghiaGoc.includes(')')) ? nghiaGoc.split('(')[0].trim() : (itemGoc.han_viet || nghiaGoc);
             } else if (theLoaiTestChon === 'tu-vung') {
-                cauHoi = `Nghĩa tiếng Việt chuẩn xác của từ: <br><span style="font-size:2.8rem; font-weight:bold; color:#00ffcc;">${chuGoc}</span> là gì?`;
-                dapAnDung = (nghiaGoc.includes('(') && nghiaGoc.includes(')')) ? nghiaGoc.substring(nghiaGoc.indexOf('(') + 1, nghiaGoc.indexOf(')')) : nghiaGoc;
+                const tuVungGoc = itemGoc.word || chuGoc;
+                cauHoi = `Nghĩa tiếng Việt chuẩn xác của từ: <br><span style="font-size:2.8rem; font-weight:bold; color:#00ffcc;">${EscapeHtml(tuVungGoc)}</span> là gì?`;
+                dapAnDung = itemGoc.word ? nghiaGoc : ((nghiaGoc.includes('(') && nghiaGoc.includes(')')) ? nghiaGoc.substring(nghiaGoc.indexOf('(') + 1, nghiaGoc.indexOf(')')) : nghiaGoc);
             } else {
                 const kyHieu = DinhDangKyHieuNguPhap(grammarGoc);
                 cauHoi = `Cấu trúc ngữ pháp: <br><span style="font-size:2.2rem; font-weight:bold; color:#38bdf8;">${kyHieu.hienThi}</span>${kyHieu.chuThich ? `<small style="display:block;margin:8px 0;color:#f0abfc;">${kyHieu.chuThich}</small>` : ''} có nghĩa là gì?`;
@@ -1704,7 +1715,7 @@ function TaoDeTracNghiem(khoGoc) {
                 } else if (theLoaiTestChon === 'han-viet') {
                     return (n.includes('(') && n.includes(')')) ? n.split('(')[0].trim() : h;
                 } else if (theLoaiTestChon === 'tu-vung') {
-                    return (n.includes('(') && n.includes(')')) ? n.substring(n.indexOf('(') + 1, n.indexOf(')')) : n;
+                    return x.word ? n : ((n.includes('(') && n.includes(')')) ? n.substring(n.indexOf('(') + 1, n.indexOf(')')) : n);
                 } else { return n; }
             });
             
@@ -1725,9 +1736,11 @@ function TaoDeTracNghiem(khoGoc) {
                 cauHoiText: cauHoi,
                 dung: dapAnDung,
                 luaChon: bo4DapAn,
-                key: `${capDoTestChon}-${theLoaiTestChon}-${itemGoc.id || itemGoc.questionNumber || chuGoc || grammarGoc}`,
+                key: `${capDoTestChon}-${theLoaiTestChon}-${itemGoc.id || itemGoc.questionNumber || itemGoc.word || chuGoc || grammarGoc}`,
                 skill:theLoaiTestChon,
-                explanation:theLoaiTestChon === 'kanji' ? TaoGiaiThichCachDoc(itemGoc,dapAnDung) : ''
+                explanation:theLoaiTestChon === 'kanji'
+                    ? TaoGiaiThichCachDoc(itemGoc,dapAnDung)
+                    : (theLoaiTestChon === 'tu-vung' && itemGoc.reading ? TaoGiaiThichCachDoc(itemGoc,itemGoc.reading) : '')
             });
         }
     }
@@ -1743,6 +1756,8 @@ function DinhDangThoiGian(soGiay) {
     return `${String(phut).padStart(2, '0')}:${String(giay).padStart(2, '0')}`;
 }
 
+const THONG_DIEP_TEST_MAC_DINH = 'Bình tĩnh, đọc kỹ và giữ nhịp làm bài.';
+
 function BatDauDuongDuaTest(soCau, soGiayCoDinh = null) {
     clearInterval(boDemDuongDuaTest);
     tongThoiGianTest = soGiayCoDinh || Math.max(180, soCau * 30);
@@ -1750,6 +1765,8 @@ function BatDauDuongDuaTest(soCau, soGiayCoDinh = null) {
     testDaHetGio = false;
     const race = document.getElementById('test-race');
     race?.classList.remove('warning', 'time-up', 'finished');
+    const raceMessage = document.getElementById('race-message');
+    if (raceMessage) raceMessage.textContent = THONG_DIEP_TEST_MAC_DINH;
     CapNhatDuongDuaTest();
     boDemDuongDuaTest = setInterval(() => {
         thoiGianTestConLai--;
@@ -1861,6 +1878,8 @@ function HuyBaiTest() {
     clearInterval(boDemDuongDuaTest);
     cheDoThiThuChuan = false;
     mangCauHoiTest = [];
+    const raceMessage = document.getElementById('race-message');
+    if (raceMessage) raceMessage.textContent = THONG_DIEP_TEST_MAC_DINH;
     ChuyenTab('man-test-levels');
 }
 
@@ -2245,6 +2264,8 @@ async function BatDauThiThu(level = 'n5') {
     }
     capDoTestChon = level; theLoaiTestChon = 'thi-thu'; cheDoOnCauSai = false; soCauDungTest = 0;
     ChuyenTab('man-lam-bai-test');
+    const raceMessage = document.getElementById('race-message');
+    if (raceMessage) raceMessage.textContent = THONG_DIEP_TEST_MAC_DINH;
     document.getElementById('pause-test-button').hidden = true;
     document.getElementById('test-cau-hoi-text').textContent = `Đang tạo đề thi thử ${level.toUpperCase()}…`;
     try {
@@ -2603,6 +2624,16 @@ async function MoKhoTuVungN2() {
     return MoKhoTuVungJLPT('n2');
 }
 
+function LayKhoTuVungN3() {
+    return N3_MOJI_BANK.map(([word, reading, meaning, example], index) => ({
+        id: `n3-vocab-${String(index + 1).padStart(3, '0')}`,
+        word,
+        reading,
+        meaning: word === '乾く' ? 'khô' : meaning,
+        example: word === '乾く' ? '洗濯物がよく乾く。' : word === '確か' ? 'この情報は確かです。' : example
+    }));
+}
+
 function ChuanHoaKhoTuVung(items) {
     if (!Array.isArray(items) || !items.length) throw new Error('Kho từ vựng trống');
     const ids = new Set();
@@ -2638,11 +2669,7 @@ async function MoKhoTuVungJLPT(level = 'n2') {
     try {
         let items;
         if (level === 'n3') {
-            items = N3_MOJI_BANK.map(([word,reading,meaning,example],index) => ({
-                id:`n3-vocab-${String(index+1).padStart(3,'0')}`,word,reading,
-                meaning:word === '乾く' ? 'khô' : meaning,
-                example:word === '乾く' ? '洗濯物がよく乾く。' : word === '確か' ? 'この情報は確かです。' : example
-            }));
+            items = LayKhoTuVungN3();
         } else {
             const response = await fetch(`./${level}_moji_goi.json?v=20260910-menu-v1`);
             if (!response.ok) throw new Error('Không tải được kho từ vựng');
@@ -2761,8 +2788,6 @@ function DatLaiBoLocTuVung() {
     document.getElementById('n2-vocab-status').value = 'all';
     HienThiKhoTuVungN2();
 }
-
-function TronMang(mang) { return [...mang].sort(() => Math.random() - .5); }
 
 function TaoBonLuaChon(dapAn, ungVien) {
     const khac = [...new Set(ungVien)].filter(value => value && value !== dapAn);
