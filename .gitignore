@@ -1,0 +1,14 @@
+# Dependencies & local caches
+node_modules/
+
+# Temporary test outputs (e.g., Playwright screenshots)
+tmp/
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
