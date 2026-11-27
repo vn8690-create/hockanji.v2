@@ -1915,10 +1915,10 @@ function HetGioLamTest() {
     document.getElementById('vung-nut-chuyen-test')?.classList.add('an-giau');
     const cauHoiTxt = document.getElementById('test-cau-hoi-text');
     if (cauHoiTxt) cauHoiTxt.insertAdjacentHTML('beforeend', '<p class="test-time-up-text">⏱ Bài thi đã kết thúc do hết thời gian.</p>');
-    if (capDoTestChon === 'n1' && cheDoThiThuChuan) {
+    if (cheDoThiThuChuan) {
         LuuKetQuaTest();
         document.getElementById('pause-test-button').hidden = true;
-        cauHoiTxt?.insertAdjacentHTML('beforeend', `<p>Đúng ${soCauDungTest}/${mangCauHoiTest.length} câu (câu chưa trả lời tính là sai).</p>${HtmlLoiGiaiN1()}`);
+        cauHoiTxt?.insertAdjacentHTML('beforeend', `<p>Đúng ${soCauDungTest}/${mangCauHoiTest.length} câu (câu chưa trả lời tính là sai).</p>${HtmlLoiGiaiThiThu()}`);
     }
 }
 
@@ -2046,10 +2046,10 @@ function CauTestTiepTheo() {
         if (cauHoiTxt) cauHoiTxt.innerHTML = `🎉 <span style="color:#00ffcc; font-size:1.6rem; font-weight:bold;">HOÀN THÀNH!</span><br><p style="font-size:1rem; margin-top:10px; color:#cbd5e1;">Đúng ${soCauDungTest}/${mangCauHoiTest.length} câu · ${tyLe}%. ${tyLe >= 80 ? 'Bạn đang nắm khá chắc phần này.' : 'Hãy ôn lại các câu sai rồi thử lần nữa nhé.'}</p><div class="test-section-results">${chiTiet}</div>`;
         if (khungDapAn) khungDapAn.innerHTML = "";
         if (nutChuyenTest) nutChuyenTest.classList.add('an-giau');
-        if (capDoTestChon === 'n1' && cheDoThiThuChuan) {
+        if (cheDoThiThuChuan) {
             testDaHetGio = true;
             document.getElementById('pause-test-button').hidden = true;
-            cauHoiTxt?.insertAdjacentHTML('beforeend', HtmlLoiGiaiN1());
+            cauHoiTxt?.insertAdjacentHTML('beforeend', HtmlLoiGiaiThiThu());
         }
     } else {
         HienThiCauHoiTest();
@@ -2200,9 +2200,13 @@ function TaoDeN3Beta(soDe, grammarData, readingPacks) {
     });
 }
 
+function HtmlLoiGiaiThiThu() {
+    if (!cheDoThiThuChuan || !testDaHetGio) return '';
+    return `<p class="n1-exam-question">Điểm đúng thô để tự luyện, không phải điểm quy đổi hay kết luận đỗ JLPT.</p><details class="n1-exam-review"><summary>Xem đáp án và lời giải tiếng Việt (${mangCauHoiTest.length} câu)</summary>${mangCauHoiTest.map((q, i) => `<details><summary>Câu ${i + 1} · ${q.selectedAnswer === q.dung ? 'Đúng' : q.selectedAnswer === undefined ? 'Chưa trả lời' : 'Sai'}</summary>${q.cauHoiText}<p>Bạn chọn: ${EscapeHtml(q.selectedAnswer ?? 'Chưa trả lời')}</p><p><b>Đáp án: ${EscapeHtml(q.dung)}</b></p><p>${EscapeHtml(q.explanation || '')}</p></details>`).join('')}</details>`;
+}
+
 function HtmlLoiGiaiN1() {
-    if (capDoTestChon !== 'n1' || !cheDoThiThuChuan || !testDaHetGio) return '';
-    return `<p class="n1-exam-question">Điểm đúng thô để tự luyện, không phải điểm quy đổi hay kết luận đỗ JLPT.</p><details class="n1-exam-review"><summary>Xem đáp án và lời giải tiếng Việt (${mangCauHoiTest.length} câu)</summary>${mangCauHoiTest.map((q, i) => `<details><summary>Câu ${i + 1} · ${q.selectedAnswer === q.dung ? 'Đúng' : q.selectedAnswer === undefined ? 'Chưa trả lời' : 'Sai'}</summary>${q.cauHoiText}<p>Bạn chọn: ${EscapeHtml(q.selectedAnswer ?? 'Chưa trả lời')}</p><p><b>Đáp án: ${EscapeHtml(q.dung)}</b></p><p>${EscapeHtml(q.explanation)}</p></details>`).join('')}</details>`;
+    return capDoTestChon === 'n1' ? HtmlLoiGiaiThiThu() : '';
 }
 
 function LayMaDeN1DuocChon() {
@@ -2252,6 +2256,43 @@ function TaoDeN1TuBoCoDinh(bank) {
     });
 }
 
+// Each authored N3 exam stays intact (74 questions / 12 Mondai / 100 minutes); shuffle its answer options only.
+function TaoDeN3TuBoCoDinh(bank) {
+    const quotas = [8, 6, 11, 5, 5, 13, 5, 5, 4, 6, 4, 2];
+    if (!['N3-01', 'N3-02'].includes(bank?.code) || bank.minutes !== 100 || bank.sections?.length !== quotas.length) throw new Error('N3 metadata');
+    let number = 0;
+    const passageIds = new Set();
+    return bank.sections.flatMap((section, sectionIndex) => {
+        if (!section.name || !section.instruction || !Array.isArray(section.groups) || section.groups.flatMap(g => g.questions || []).length !== quotas[sectionIndex]) throw new Error('N3 quota');
+        return section.groups.flatMap(group => {
+            if (sectionIndex >= 7 && (!group.passage || !group.id)) throw new Error('N3 passage');
+            if (group.id) {
+                if (passageIds.has(group.id)) throw new Error('N3 duplicate passage');
+                passageIds.add(group.id);
+            }
+            const start = number + 1;
+            const end = number + group.questions.length;
+            const passage = group.passage ? `<div class="n1-exam-passage"><small>本文 · 問${start}${end > start ? `–${end}` : ''}</small>${EscapeHtml(group.passage)}</div>` : '';
+            return group.questions.map(q => {
+                if (!Array.isArray(q) || q.length !== 4) throw new Error('N3 question');
+                const [question, options, answer, explanation] = q;
+                if (typeof question !== 'string' || !question.trim() || !Array.isArray(options) || options.length !== 4 || options.some(o => typeof o !== 'string' || !o.trim()) || new Set(options).size !== 4 || !Number.isInteger(answer) || answer < 0 || answer > 3 || !explanation) throw new Error('N3 answer');
+                number++;
+                const shuffled = TronLuaChonVaGiuDapAn({ options, answer });
+                const safeQuestion = EscapeHtml(question).replace(/&lt;(\/?)u&gt;/g, '<$1u>');
+                return {
+                    cauHoiText: `${passage}<p class="n1-exam-question">${safeQuestion}</p>`,
+                    dung: shuffled.options[shuffled.answer], luaChon: shuffled.options,
+                    key: `n3-set${bank.code.slice(-2)}-q${String(number).padStart(2, '0')}`,
+                    skill: sectionIndex >= 8 ? 'reading' : sectionIndex >= 5 ? 'ngu-phap' : 'tu-vung',
+                    section: section.name, instruction: section.instruction,
+                    explanation, passageId: group.id || null
+                };
+            });
+        });
+    });
+}
+
 async function BatDauThiThu(level = 'n5') {
     const baiDangDo = LayTienDoThiThu(level);
     if (baiDangDo) {
@@ -2293,91 +2334,72 @@ async function BatDauThiThu(level = 'n5') {
             return;
         }
         if (level === 'n5') {
-            const [response, extraResponse] = await Promise.all([fetch('./n5_mock_july_style.json?v=2'), fetch('./n5_mock_bank_extra.json?v=1')]);
+            const [response, extraResponse] = await Promise.all([fetch('./n5_mock_july_style.json?v=3'), fetch('./n5_mock_bank_extra.json?v=2')]);
             if (!response.ok || !extraResponse.ok) throw new Error('data');
             const nganHang = [...await response.json(), ...await extraResponse.json()];
             const deThi = TaoDeN5TheoDinhMuc(nganHang);
             cheDoThiThuChuan = true;
-            mangCauHoiTest = deThi.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:`n5-official-${item.id}`,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation}));
-            indexTestHienTai=0; HienThiCauHoiTest(); BatDauDuongDuaTest(mangCauHoiTest.length, 105*60);
+            mangCauHoiTest = deThi.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:`n5-official-${item.id}`,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation,passageId:item.passageId||null}));
+            indexTestHienTai=0; HienThiCauHoiTest(); BatDauDuongDuaTest(mangCauHoiTest.length, 60*60);
             const maDe = localStorage.getItem('n5_last_exam_code') || 'N5';
             maDeThiThuHienTai = maDe;
             document.getElementById('pause-test-button').hidden = false;
-            document.getElementById('race-message').textContent = `${maDe} · Chế độ thi thật: đáp án và lời giải chỉ xuất hiện trong phần ôn câu sai.`;
+            document.getElementById('race-message').textContent = `${maDe} · 43 câu / 10 Mondai / 60 phút (20 phút Từ vựng + 40 phút Ngữ pháp & Đọc hiểu) · Lời giải mở sau khi kết thúc.`;
             LuuTienDoThiThu();
             return;
         }
         if (level === 'n4') {
-            const [bankResponse, bank02Response, bank03Response, reading04Response, reading0506Response, kanjiResponse] = await Promise.all([
-                fetch('./n4_mock_official_bank.json?v=1'),
-                fetch('./n4_mock_set02_bank.json?v=1'),
-                fetch('./n4_mock_set03_bank.json?v=1'),
+            const [bankResponse, bank02Response, bank03Response, reading04Response, reading0506Response] = await Promise.all([
+                fetch('./n4_mock_official_bank.json?v=2'),
+                fetch('./n4_mock_set02_bank.json?v=2'),
+                fetch('./n4_mock_set03_bank.json?v=2'),
                 fetch('./n4_mock_reading_expansion04.json?v=1'),
-                fetch('./n4_mock_reading_r05_r06.json?v=1'),
-                fetch('./n4_quiz.json?v=6')
+                fetch('./n4_mock_reading_r05_r06.json?v=1')
             ]);
-            if (!bankResponse.ok || !bank02Response.ok || !bank03Response.ok || !reading04Response.ok || !reading0506Response.ok || !kanjiResponse.ok) throw new Error('data');
+            if (!bankResponse.ok || !bank02Response.ok || !bank03Response.ok || !reading04Response.ok || !reading0506Response.ok) throw new Error('data');
             const bank = [...await bankResponse.json(), ...await bank02Response.json(), ...await bank03Response.json(), ...await reading04Response.json(), ...await reading0506Response.json()];
-            const kanji = await kanjiResponse.json();
-            const readingPool = kanji.map(item => {
-                const options = item.options?.length === 4 ? [...item.options] : TaoLuaChonKana(item.correct);
-                return {
-                    id:`n4-read-${item.id}`,
-                    section:'文字・語彙｜問題1　漢字の読み方',
-                    instruction:'＿＿＿のことばは、ひらがなでどう書きますか。',
-                    question:`<u>${item.kanji}</u> の読み方を選んでください。`,
-                    options,
-                    answer:options.indexOf(item.correct),
-                    explanation:`${item.kanji} đọc là ${item.correct}（${item.meaning}）。`
-                };
-            });
             const vongTruoc = Number(localStorage.getItem('n4_mock_rotation_last') || 0);
             const vongDe = vongTruoc % 5 + 1;
             localStorage.setItem('n4_mock_rotation_last',String(vongDe));
-            const deThi = TaoDeTheoDinhMuc([...readingPool, ...bank], DINH_MUC_DE_N4, 'n4', 7);
+            const deThi = TaoDeTheoDinhMuc(bank, DINH_MUC_DE_N4, 'n4', 2);
             localStorage.setItem('n4_last_exam_code',`N4-R${String(vongDe).padStart(2,'0')}`);
             cheDoThiThuChuan = true;
-            mangCauHoiTest = deThi.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:`n4-official-${item.id}`,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation}));
+            mangCauHoiTest = deThi.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:`n4-official-${item.id}`,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation,passageId:item.passageId||null}));
             indexTestHienTai=0; HienThiCauHoiTest(); BatDauDuongDuaTest(mangCauHoiTest.length, 80*60);
             const maDe = localStorage.getItem('n4_last_exam_code') || 'N4';
             maDeThiThuHienTai = maDe;
             document.getElementById('pause-test-button').hidden = false;
-            document.getElementById('race-message').textContent = `${maDe} · 25 phút Từ vựng + 55 phút Ngữ pháp/Đọc hiểu · Không hiển thị đáp án khi đang thi.`;
+            document.getElementById('race-message').textContent = `${maDe} · 57 câu / 11 Mondai / 80 phút (25 phút Từ vựng + 55 phút Ngữ pháp & Đọc hiểu) · Lời giải mở sau khi kết thúc.`;
             LuuTienDoThiThu();
             return;
         }
         if (level === 'n3') {
-            const [grammarResponse, readingResponse, profileResponse] = await Promise.all([
-                fetch('./n3_grammar.json?v=5'),
-                fetch('./n3_mock_reading_bank.json?v=1'),
-                fetch('./n3_mock_profiles.json?v=2')
-            ]);
-            if (!grammarResponse.ok || !readingResponse.ok || !profileResponse.ok) throw new Error('data');
-            const [grammarData, readingPacks, profiles] = await Promise.all([grammarResponse.json(),readingResponse.json(),profileResponse.json()]);
             const lanTruoc = Number(localStorage.getItem('n3_mock_set_last') || 0);
-            const soDe = lanTruoc % 6 + 1;
-            localStorage.setItem('n3_mock_set_last',String(soDe));
-            const deThi = TaoDeN3Beta(soDe,grammarData,readingPacks);
-            const profile = profiles[soDe-1];
-            const quota = soDe <= 3 ? DINH_MUC_DE_N3_A : DINH_MUC_DE_N3_B;
-            const dungDinhMuc = Object.entries(quota).every(([section,count]) => deThi.filter(item => item.section === section).length === count);
-            if (!dungDinhMuc || deThi.length !== profile.questions) throw new Error('quota');
+            const soDe = lanTruoc % 2 + 1;
+            const maSo = String(soDe).padStart(2, '0');
+            const response = await fetch(`./n3_mock_${maSo}.json?v=1`);
+            if (!response.ok) throw new Error('N3 data');
+            const bank = await response.json();
+            if (bank.code !== `N3-${maSo}`) throw new Error('N3 set mismatch');
+            const questions = TaoDeN3TuBoCoDinh(bank);
+            if (questions.length !== 74) throw new Error('N3 total');
+            localStorage.setItem('n3_mock_set_last', String(soDe));
             cheDoThiThuChuan = true;
-            mangCauHoiTest = deThi.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:item.id,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation,passageId:item.passageId}));
-            indexTestHienTai=0;
-            maDeThiThuHienTai=`N3-${profile.rotation}`;
+            mangCauHoiTest = questions;
+            indexTestHienTai = 0;
+            maDeThiThuHienTai = bank.code;
             HienThiCauHoiTest();
-            BatDauDuongDuaTest(mangCauHoiTest.length,100*60);
-            document.getElementById('pause-test-button').hidden=false;
-            document.getElementById('race-message').textContent=`${maDeThiThuHienTai} / 06 · ${profile.vocabularyQuestions} 文字・語彙 + 23 文法 + 16 読解 · 100 phút.`;
+            BatDauDuongDuaTest(mangCauHoiTest.length, bank.minutes * 60);
+            document.getElementById('pause-test-button').hidden = false;
+            document.getElementById('race-message').textContent = `${bank.code} · 74 câu / 12 Mondai / 100 phút (30 phút Từ vựng + 70 phút Ngữ pháp & Đọc hiểu) · Lời giải mở sau khi kết thúc.`;
             LuuTienDoThiThu();
             return;
         }
         if (level === 'n2') {
             const [coreResponse, readingResponse, core02Response, reading02Response, reading03Response, reading04Response, reading05Response, reading06Response] = await Promise.all([
-                fetch('./n2_mock_verified_core.json?v=4'),
+                fetch('./n2_mock_verified_core.json?v=5'),
                 fetch('./n2_mock_beta_reading.json?v=5'),
-                fetch('./n2_mock_set02_core.json?v=1'),
+                fetch('./n2_mock_set02_core.json?v=2'),
                 fetch('./n2_mock_set02_reading.json?v=2'),
                 fetch('./n2_mock_reading_r03.json?v=1'),
                 fetch('./n2_mock_reading_r04.json?v=1'),
@@ -2401,6 +2423,11 @@ async function BatDauThiThu(level = 'n5') {
                     }
                     const nhom01 = de01.filter(item => item.section === section);
                     const nhom02 = de02.filter(item => item.section === section);
+                    // Giữ nguyên cả đoạn văn liền mạch của 文法｜問題9 文章の文法, không trộn 2 bài khác nhau.
+                    if (section === '文法｜問題9　文章の文法') {
+                        deKetHop.push(...(soDeKetHop % 2 === 1 ? nhom01 : nhom02));
+                        return;
+                    }
                     for (let viTri = 0; viTri < quota; viTri++) {
                         const maTran = (viTri * 17 + sectionIndex * 7 + soDeKetHop * 11) % 19;
                         deKetHop.push(maTran < 9 ? nhom01[viTri] : nhom02[viTri]);
@@ -2415,20 +2442,20 @@ async function BatDauThiThu(level = 'n5') {
             const deThi = TaoDeTheoDinhMuc(nganHang, DINH_MUC_DE_N2, 'n2', 1);
             const deThiTheoNhom = Object.keys(DINH_MUC_DE_N2).flatMap(section => {
                 const nhom = deThi.filter(item => item.section === section);
-                if (!section.startsWith('読解')) return nhom;
+                if (!section.startsWith('読解') && section !== '文法｜問題9　文章の文法') return nhom;
                 return nhom.sort((a,b) =>
                     (a.passageId || a.id).localeCompare(b.passageId || b.id, 'ja') ||
                     a.id.localeCompare(b.id, 'ja')
                 );
             });
             cheDoThiThuChuan = true;
-            mangCauHoiTest = deThiTheoNhom.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:`n2-set-${soDe}-${item.id}`,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation}));
+            mangCauHoiTest = deThiTheoNhom.map(item => ({cauHoiText:item.question,dung:item.options[item.answer],luaChon:[...item.options],key:`n2-set-${soDe}-${item.id}`,skill:item.section.startsWith('読解')?'reading':item.section.startsWith('文法')?'ngu-phap':'tu-vung',section:item.section,instruction:item.instruction,explanation:item.explanation,passageId:item.passageId||null}));
             indexTestHienTai=0; HienThiCauHoiTest(); BatDauDuongDuaTest(mangCauHoiTest.length, 105*60);
             const maDe = `N2-${String(soDe).padStart(2, '0')}`;
             const maKhoDoc = `R${String((soDe - 1) % cacKhoDoc.length + 1).padStart(2, '0')}`;
             maDeThiThuHienTai = maDe;
             document.getElementById('pause-test-button').hidden = false;
-            document.getElementById('race-message').textContent = `${maDe} / 09 · Kho đọc ${maKhoDoc} nguyên bộ · 71 câu / 105 phút.`;
+            document.getElementById('race-message').textContent = `${maDe} / 09 · Kho đọc ${maKhoDoc} nguyên bộ · 71 câu / 14 Mondai / 105 phút · Lời giải mở sau khi kết thúc.`;
             LuuTienDoThiThu();
             return;
         }
@@ -2458,6 +2485,22 @@ function TaoDeN5TheoDinhMuc(nganHang) {
     return TaoDeTheoDinhMuc(nganHang, DINH_MUC_DE_N5, 'n5', 2);
 }
 
+function ChonNhomTheoDinhMuc(nhomList, soCau) {
+    const chon = [];
+    function tim(startIdx, conLai) {
+        if (conLai === 0) return true;
+        for (let i = startIdx; i < nhomList.length; i++) {
+            const len = nhomList[i].items.length;
+            if (len > conLai) continue;
+            chon.push(nhomList[i]);
+            if (tim(i + 1, conLai - len)) return true;
+            chon.pop();
+        }
+        return false;
+    }
+    return tim(0, soCau) ? chon.flatMap(g => g.items) : null;
+}
+
 function TaoDeTheoDinhMuc(nganHang, dinhMuc, level, soDeKhoa = 7) {
     const lichSuKey = `${level}_exam_history_v2`;
     const tanSuatKey = `${level}_exam_usage_v2`;
@@ -2470,14 +2513,28 @@ function TaoDeTheoDinhMuc(nganHang, dinhMuc, level, soDeKhoa = 7) {
     Object.entries(dinhMuc).forEach(([section, soCau]) => {
         const pool = nganHang.filter(cau => cau.section === section);
         if (pool.length < soCau) throw new Error(`Thiếu câu cho ${section}`);
-        const chuaBiKhoa = pool.filter(cau => !tapBiKhoa.has(cau.id));
-        const ungVien = chuaBiKhoa.length >= soCau ? chuaBiKhoa : pool;
-        const uuTienCongBang = [...ungVien].sort((a,b) =>
-            (tanSuat[a.id] || 0) - (tanSuat[b.id] || 0) ||
-            (lanGapGanNhat.get(a.id) ?? -1) - (lanGapGanNhat.get(b.id) ?? -1) ||
-            Math.random() - .5
-        );
-        deThi.push(...uuTienCongBang.slice(0, soCau).map(TronLuaChonVaGiuDapAn));
+        // Gom nhóm theo passageId để không bao giờ xé lẻ các câu cùng một đoạn văn/bài đọc.
+        const nhomMap = new Map();
+        pool.forEach(cau => {
+            const key = cau.passageId || cau.id;
+            if (!nhomMap.has(key)) nhomMap.set(key, { key, items: [] });
+            nhomMap.get(key).items.push(cau);
+        });
+        const tatCaNhom = [...nhomMap.values()];
+        const sapXepNhom = ds => [...ds].sort((a, b) => {
+            const tanSuatA = Math.min(...a.items.map(c => tanSuat[c.id] || 0));
+            const tanSuatB = Math.min(...b.items.map(c => tanSuat[c.id] || 0));
+            if (tanSuatA !== tanSuatB) return tanSuatA - tanSuatB;
+            const lanA = Math.max(...a.items.map(c => lanGapGanNhat.get(c.id) ?? -1));
+            const lanB = Math.max(...b.items.map(c => lanGapGanNhat.get(c.id) ?? -1));
+            if (lanA !== lanB) return lanA - lanB;
+            return Math.random() - .5;
+        });
+        const nhomChuaKhoa = tatCaNhom.filter(g => g.items.every(c => !tapBiKhoa.has(c.id)));
+        const daChon = ChonNhomTheoDinhMuc(sapXepNhom(nhomChuaKhoa), soCau)
+            || ChonNhomTheoDinhMuc(sapXepNhom(tatCaNhom), soCau);
+        if (!daChon || daChon.length !== soCau) throw new Error(`Không ghép đủ cụm câu cho ${section}`);
+        deThi.push(...daChon.map(TronLuaChonVaGiuDapAn));
     });
     const ids = deThi.map(cau => cau.id);
     ids.forEach(id => { tanSuat[id] = (tanSuat[id] || 0) + 1; });

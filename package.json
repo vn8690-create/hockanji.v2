@@ -14,6 +14,7 @@
     "test:n1-state": "node tests/n1-mock-state.test.cjs 01 && node tests/n1-mock-state.test.cjs 02 && node tests/n1-mock-state.test.cjs 03 && node tests/n1-mock-state.test.cjs 04 && node tests/n1-mock-state.test.cjs 05",
     "test:n1-playwright": "node tests/n1-mock.test.cjs",
     "test:smoke": "node tests/baseline-smoke.test.cjs",
-    "test:m2-1": "node tests/m2-1-bugfixes.test.cjs"
+    "test:m2-1": "node tests/m2-1-bugfixes.test.cjs",
+    "test:jlpt-mocks": "node tests/jlpt-mock-authenticity.test.cjs"
   }
 }
