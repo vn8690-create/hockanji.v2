@@ -38,20 +38,36 @@ async function runTests() {
   const grammarAdapter = GrammarAdapter.createGrammarAdapter(registry);
   const jlptAdapter = JLPTAdapter.createJLPTAdapter(registry);
 
-  // 1. Content Engine — KanjiAdapter
-  await test('KanjiAdapter deduplicates N5–N1, filters None, assigns canonical kanji:U+XXXX IDs', async () => {
+  // 1. Content Engine — KanjiAdapter (real integrated N5-N1 files + synthetic dedup/None fixture)
+  await test('KanjiAdapter validates clean N1–N3 files, filters N4 None at runtime, and passes synthetic dedup/None fixture', async () => {
     const n5 = await kanjiAdapter.getByLevel('N5');
     const n4 = await kanjiAdapter.getByLevel('N4');
     const n3 = await kanjiAdapter.getByLevel('N3');
     const n2 = await kanjiAdapter.getByLevel('N2');
     const n1 = await kanjiAdapter.getByLevel('N1');
+
+    // Verify exact unique counts across all 5 levels
     assert.equal(n5.stats.uniqueCount, 99);
     assert.equal(n4.stats.uniqueCount, 186);
     assert.equal(n3.stats.uniqueCount, 367);
     assert.equal(n2.stats.uniqueCount, 210);
     assert.equal(n1.stats.uniqueCount, 134);
-    assert.equal(n1.stats.duplicateCount, 66);
-    assert.equal(n1.stats.noneFilteredCount, 84);
+
+    // Verify integrated N1-N3 source files contain ZERO duplicate records and ZERO literal "None"
+    for (const [lvl, res] of [['N3', n3], ['N2', n2], ['N1', n1]]) {
+      assert.equal(res.stats.rawCount, res.stats.uniqueCount, `${lvl} source file must have zero duplicates`);
+      assert.equal(res.stats.duplicateCount, 0, `${lvl} duplicateCount must be 0 after PR #1`);
+      assert.equal(res.stats.noneFilteredCount, 0, `${lvl} literal None count must be 0 after PR #1`);
+    }
+
+    // Verify protected N4 baseline still has 32 literal "None" kunyomi filtered cleanly at runtime without losing valid data
+    assert.equal(n4.stats.duplicateCount, 0);
+    assert.equal(n4.stats.noneFilteredCount, 32);
+    const n4Fu = n4.items.find(k => k.char === '不');
+    assert.ok(n4Fu, 'Valid N4 kanji 不 must be retained');
+    assert.deepEqual(n4Fu.onyomi, ['フ', 'ブ'], 'Valid onyomi must not be dropped when kunyomi is None');
+    assert.deepEqual(n4Fu.kunyomi, [], 'Literal None kunyomi must be filtered to empty array');
+    assert.ok(n4Fu.examples.length >= 2, 'Valid examples must be preserved');
 
     for (const res of [n5, n4, n3, n2, n1]) {
       for (const item of res.items) {
@@ -64,6 +80,29 @@ async function runTests() {
 
     const canonical = await kanjiAdapter.getAllCanonical();
     assert.equal(canonical.length, 791);
+
+    // Dedicated synthetic fixture: verify adapter duplicate detection/merging and None filtering without valid data loss
+    const syntheticKanji = [
+      { kanji: '確', meaning: 'Xác (Chính xác)', onyomi: 'カク', kunyomi: 'None', example: '確認 (Xác nhận)' },
+      { kanji: '確', meaning: 'Xác (Chắc chắn)', onyomi: 'カク', kunyomi: 'たし-かめる', example: '正確 (Chính xác)' },
+      { kanji: '確', meaning: 'Xác (Bản trùng thứ 3)', onyomi: 'null', kunyomi: 'たし-か', example: '確実 (Chắc chắn)' },
+      { kanji: '示', meaning: 'Thị (Chỉ ra)', onyomi: 'ジ, シ', kunyomi: 'N/A', example: '表示 (Hiển thị)' }
+    ];
+    const fx = KanjiAdapter.normalizeLevelList(syntheticKanji, 'N2', { '確': 'XÁC', '示': 'THỊ' });
+    assert.equal(fx.stats.rawCount, 4);
+    assert.equal(fx.stats.uniqueCount, 2);
+    assert.equal(fx.stats.duplicateCount, 2, 'Fixture must detect and merge 2 duplicate kanji rows');
+    assert.equal(fx.stats.noneFilteredCount, 3, 'Fixture must filter None, null, and N/A');
+
+    const kaku = fx.items.find(k => k.char === '確');
+    assert.deepEqual(kaku.onyomi, ['カク'], 'Valid onyomi preserved while filtering null');
+    assert.deepEqual(kaku.kunyomi, ['たし-かめる', 'たし-か'], 'Distinct valid kunyomi merged across duplicates');
+    assert.deepEqual(kaku.examples.map(e => e.word), ['確認', '正確', '確実'], 'All distinct examples retained');
+    assert.equal(kaku.sourceRefs.length, 3);
+
+    const shi = fx.items.find(k => k.char === '示');
+    assert.deepEqual(shi.onyomi, ['ジ', 'シ'], 'Multiple valid onyomi preserved');
+    assert.deepEqual(shi.kunyomi, [], 'N/A kunyomi filtered cleanly');
   });
 
   // 2. Content Engine — VocabAdapter
@@ -82,17 +121,47 @@ async function runTests() {
     assert.ok(compounds.every(c => /^[\u4E00-\u9FFF]{2,4}$/.test(c.word) && c.kana && c.meaningVi));
   });
 
-  // 3. Content Engine — GrammarAdapter
-  await test('GrammarAdapter isolates all 14 corrupted VN-in-JA examples and sanitizes <s> tag', async () => {
+  // 3. Content Engine — GrammarAdapter (real integrated N5-N1 files + synthetic dedup fixture)
+  await test('GrammarAdapter validates clean N2–N3 files, isolates 14 corrupted examples, sanitizes <s>, and passes dedup fixture', async () => {
     const gN5 = await grammarAdapter.getByLevel('N5');
+    const gN4 = await grammarAdapter.getByLevel('N4');
     const gN3 = await grammarAdapter.getByLevel('N3');
     const gN2 = await grammarAdapter.getByLevel('N2');
     const gN1 = await grammarAdapter.getByLevel('N1');
 
     assert.ok(!gN5.items[0].examples[0].jaHtml.includes('<s>'), '<s> tag must be sanitized at render layer');
-    assert.equal(gN3.stats.duplicateCount, 2);
-    assert.equal(gN2.stats.duplicateCount, 2);
+
+    // Verify integrated real N1-N5 grammar files contain ZERO intra-level duplicates
+    for (const [lvl, res] of [['N5', gN5], ['N4', gN4], ['N3', gN3], ['N2', gN2], ['N1', gN1]]) {
+      assert.equal(res.stats.rawCount, res.stats.uniqueCount, `${lvl} grammar file must have zero duplicates`);
+      assert.equal(res.stats.duplicateCount, 0, `${lvl} grammar duplicateCount must be 0 after PR #1`);
+    }
+    assert.equal(gN3.stats.uniqueCount, 114);
+    assert.equal(gN2.stats.uniqueCount, 123);
     assert.equal(gN3.stats.isolatedExamples + gN2.stats.isolatedExamples + gN1.stats.isolatedExamples, 14);
+
+    // Dedicated synthetic fixture: verify adapter duplicate pattern merging preserves clean examples & isolates corrupted ones
+    const syntheticGrammar = [
+      {
+        grammar: '～かねない',
+        meaning: 'Có nguy cơ xảy ra điều xấu',
+        explanation: 'Diễn tả khả năng dẫn đến kết quả không mong muốn.',
+        examples: [{ ja: '秘密を漏らすと, rắc rối かねない 。', vi: 'Nếu tiết lộ bí mật có thể gây rắc rối.' }]
+      },
+      {
+        grammar: '～かねない',
+        meaning: 'Có thể dẫn đến điều không hay',
+        explanation: 'Cảnh báo rủi ro.',
+        examples: [{ ja: '<ruby>無理<rt>むり</rt></ruby>をすると<ruby>病気<rt>びょうき</rt></ruby>になりかねない。', vi: 'Nếu cố quá sức có thể bị ốm.' }]
+      }
+    ];
+    const gFx = GrammarAdapter.normalizeGrammarList(syntheticGrammar, 'N2');
+    assert.equal(gFx.stats.rawCount, 2);
+    assert.equal(gFx.stats.uniqueCount, 1);
+    assert.equal(gFx.stats.duplicateCount, 1, 'Fixture must detect and merge duplicate grammar pattern');
+    assert.equal(gFx.stats.isolatedExamples, 1, 'Corrupted VN-in-JA example must remain isolated');
+    assert.equal(gFx.items[0].examples.length, 2, 'Clean example from duplicate entry must be merged in');
+    assert.equal(gFx.items[0].examples.filter(e => e.isClean).length, 1);
   });
 
   // 4. Content Engine — JLPTAdapter & Reading
