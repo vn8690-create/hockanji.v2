@@ -138,7 +138,16 @@
           recentHistory: []
         },
         pausedCombination: null,
-        dailyTargetCounts: { date: '', counts: {} }
+        dailyTargetCounts: { date: '', counts: {} },
+        kanjiGamesStats: {
+          radicalSessions: 0,
+          readingSessions: 0,
+          memorySessions: 0,
+          writingPassed: 0,
+          bossesDefeated: 0,
+          defeatedBossLevels: []
+        },
+        extraWrittenKanji: []
       };
       const saved = safeJsonParse(store.getItem(KQ_STATE_KEY), null);
       if (!saved || typeof saved !== 'object') return defaults;
@@ -148,7 +157,8 @@
         dailyOverlay: { ...defaults.dailyOverlay, ...(saved.dailyOverlay || {}) },
         extraVocabMastered: { ...defaults.extraVocabMastered, ...(saved.extraVocabMastered || {}) },
         combinationStats: { ...defaults.combinationStats, ...(saved.combinationStats || {}) },
-        dailyTargetCounts: { ...defaults.dailyTargetCounts, ...(saved.dailyTargetCounts || {}) }
+        dailyTargetCounts: { ...defaults.dailyTargetCounts, ...(saved.dailyTargetCounts || {}) },
+        kanjiGamesStats: { ...defaults.kanjiGamesStats, ...(saved.kanjiGamesStats || {}) }
       };
     }
 
@@ -221,7 +231,7 @@
         vocabMasteredCount,
         readingCompletedByLevel,
         readingCompletedCount,
-        writtenKanjiCount: legacy.writtenKanji.length,
+        writtenKanjiCount: new Set([...legacy.writtenKanji, ...(kq.extraWrittenKanji || [])]).size,
         jlptAttempts,
         legacyVocabWrongByLevel: legacy.legacyVocabWrongByLevel,
         legacyMistakesByLevel: legacy.legacyMistakesByLevel,
@@ -234,7 +244,9 @@
         muted: Boolean(kq.muted),
         combinationStats: kq.combinationStats,
         pausedCombination: kq.pausedCombination,
-        dailyTargetCounts: kq.dailyTargetCounts
+        dailyTargetCounts: kq.dailyTargetCounts,
+        kanjiGamesStats: kq.kanjiGamesStats,
+        writtenKanjiList: [...new Set([...legacy.writtenKanji, ...(kq.extraWrittenKanji || [])])]
       };
     }
 

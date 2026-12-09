@@ -20,7 +20,9 @@
     { id: 'ach-writing-10', name: 'Bút Lông Tinh Xảo', desc: 'Hoàn thành luyện viết 10 chữ Kanji', icon: '✍️', coinReward: 40, check: s => s.writtenKanjiCount >= 10 },
     { id: 'ach-jlpt-challenger', name: 'Chiến Binh JLPT', desc: 'Hoàn thành ít nhất 1 đề thi thử JLPT', icon: '⚔️', coinReward: 60, check: s => s.jlptAttempts >= 1 },
     { id: 'ach-comb-first', name: 'Thợ Ghép Chữ', desc: 'Ghép đúng 5 từ Kanji trong Kanji Combination', icon: '🧩', coinReward: 25, check: s => (s.combinationStats?.totalSolved || 0) >= 5 },
-    { id: 'ach-comb-master', name: 'Bậc Thầy Hợp Tự', desc: 'Đạt ≥90% ở mức Thử thách hoặc Cao thủ', icon: '🏅', coinReward: 50, check: s => (s.combinationStats?.highDifficultyClearCount || 0) >= 1 }
+    { id: 'ach-comb-master', name: 'Bậc Thầy Hợp Tự', desc: 'Đạt ≥90% ở mức Thử thách hoặc Cao thủ', icon: '🏅', coinReward: 50, check: s => (s.combinationStats?.highDifficultyClearCount || 0) >= 1 },
+    { id: 'ach-radical-master', name: 'Kiến Trúc Sư Bộ Thủ', desc: 'Hoàn thành vòng Radical Puzzle xác minh KanjiVG', icon: '🧱', coinReward: 30, check: s => (s.kanjiGamesStats?.radicalSessions || 0) >= 1 },
+    { id: 'ach-boss-slayer', name: 'Chiến Binh Diệt Trùm', desc: 'Đánh bại Thủ vệ vùng JLPT trong Kanji Battle', icon: '⚔️', coinReward: 50, check: s => (s.kanjiGamesStats?.bossesDefeated || 0) >= 1 }
   ]);
 
   function getDateKey(date = new Date()) {
