@@ -31,7 +31,7 @@ Grammar records were grouped by normalized pattern name. The most informative ex
 
 ## Validation performed
 
-- Parsed all 10 modified JSON files successfully.
+- Parsed all 10 Kanji and Grammar JSON files successfully.
 - Re-scanned N1-N5 Kanji and Grammar: zero duplicate keys remain within each level.
 - Re-scanned N1-N5 Kanji: zero literal `None` readings remain.
 - Checked N1, N2, N4, N5 vocabulary JSON banks: zero duplicate `word + reading` keys.
