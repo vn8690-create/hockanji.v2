@@ -1,9 +1,8 @@
 /**
- * KANJI QUEST — Area 2: KANJI WORKSHOP View Controller
- * - Displays all 6 Kanji Quest game modes (Combination, Radical Puzzle, Reading, Memory, Writing, Battle)
- * - Includes an interactive M2 Foundation live runner for Kanji Combination (Tap-to-Slot + Drag & Drop + Keyboard)
- *   powered by real verified repository compounds (404 unique compounds)
- * - Displays real deduplicated, None-cleaned Kanji library for N5-N1 with TTS playback
+ * KANJI QUEST — Area 2: KANJI WORKSHOP View Controller (M3.1 Integrated)
+ * - Integrates the full M3.1 Kanji Combination Puzzle (N5–N1, 3 difficulties, breakdown, stats, resume)
+ * - Keeps the remaining 5 Kanji game modes queued cleanly for M3.2+ (not started yet)
+ * - Displays real deduplicated, None-cleaned Kanji library for N5–N1 with TTS playback
  */
 (function (root, factory) {
   const api = factory();
@@ -27,147 +26,44 @@
     const {
       kanjiAdapter,
       vocabAdapter,
-      questionEngine,
-      validationEngine,
-      dragDropEngine,
+      kanjiCombinationView,
+      storage,
       audioService,
-      awardValidSessionXp,
       showToast
     } = ctx;
 
     let currentLevel = 'N5';
     let searchTerm = '';
-    let activeDemo = null; // { questions, index, slotSession, verifiedCompounds, sessionKey, score, feedback, hintLevel }
+    let combinationOpen = false;
     let currentContainer = null;
 
-    async function startCombinationPreview(level) {
-      const [kanjiRes, compounds] = await Promise.all([
-        kanjiAdapter.getByLevel(level),
-        vocabAdapter.getVerifiedCompounds(level)
-      ]);
-      const allCompounds = await vocabAdapter.getVerifiedCompounds();
-      const questions = questionEngine.generateCombinationQuestions(compounds, kanjiRes.items, { count: 5, tilePoolSize: 6 });
-      if (questions.length === 0) {
-        showToast('Chưa có từ ghép phù hợp cho cấp này.');
-        return;
-      }
-      const first = questions[0];
-      activeDemo = {
-        level,
-        questions,
-        index: 0,
-        score: 0,
-        hintLevel: 0,
-        feedback: null,
-        answered: false,
-        verifiedCompounds: allCompounds,
-        sessionKey: `m2-comb:${level}:${Date.now()}`,
-        slotSession: dragDropEngine.createSlotSession({ slotCount: first.slotCount, tiles: first.tiles })
-      };
-      render(currentContainer, level);
+    function openCombination(level) {
+      if (level) currentLevel = String(level).toUpperCase();
+      combinationOpen = true;
+      if (currentContainer) render(currentContainer, currentLevel);
     }
 
-    function advanceDemoQuestion() {
-      if (!activeDemo) return;
-      if (activeDemo.index + 1 >= activeDemo.questions.length) {
-        const acc = activeDemo.score / activeDemo.questions.length;
-        const result = awardValidSessionXp({
-          actionType: 'kanji_combination',
-          accuracy: Math.max(0.2, acc),
-          comboMax: activeDemo.score,
-          sessionKey: activeDemo.sessionKey,
-          questionsCompleted: activeDemo.questions.length,
-          level: activeDemo.level,
-          area: 'kanji',
-          title: `Kanji Combination ${activeDemo.level}`
-        });
-        showToast(result.grantedXp > 0
-          ? `Hoàn thành ${activeDemo.score}/${activeDemo.questions.length}! +${result.grantedXp} XP`
-          : `Hoàn thành ${activeDemo.score}/${activeDemo.questions.length} câu!`);
-        activeDemo = null;
-        render(currentContainer, currentLevel);
-        return;
-      }
-      activeDemo.index++;
-      activeDemo.hintLevel = 0;
-      activeDemo.feedback = null;
-      activeDemo.answered = false;
-      const q = activeDemo.questions[activeDemo.index];
-      activeDemo.slotSession = dragDropEngine.createSlotSession({ slotCount: q.slotCount, tiles: q.tiles });
-      render(currentContainer, currentLevel);
+    function saveIfLeaving() {
+      if (kanjiCombinationView) kanjiCombinationView.savePausedIfActive();
     }
 
-    function renderCombinationPanel() {
-      if (!activeDemo) return '';
-      const q = activeDemo.questions[activeDemo.index];
-      const st = activeDemo.slotSession.getState();
-
-      const slotsHtml = st.slots.map(s => {
-        const stateCls = activeDemo.feedback
-          ? (activeDemo.feedback.isCorrect ? 'correct' : (activeDemo.feedback.status === 'wrong' ? 'wrong' : ''))
-          : '';
-        return `
-          <button
-            class="kq-slot ${s.tile ? 'filled' : ''} ${stateCls}"
-            data-slot-idx="${s.index}"
-            aria-label="Ô ghép số ${s.index + 1}${s.tile ? `: ${s.tile.label}` : ' trống'}"
-          >${s.tile ? esc(s.tile.label) : '?'}</button>
-        `;
-      }).join('<span style="font-weight:900;color:var(--ink-muted);font-size:20px;">+</span>');
-
-      const tilesHtml = st.pool.map(t => `
-        <button
-          class="kq-tile ${t.used ? 'used' : ''} ${t.selected ? 'selected' : ''}"
-          draggable="${!t.used}"
-          data-tile-id="${esc(t.tileId)}"
-          aria-label="Ô Kanji ${esc(t.label)}"
-        >${esc(t.label)}</button>
-      `).join('');
-
-      const hintHtml = activeDemo.hintLevel > 0
-        ? `<div class="kq-feedback hint">💡 ${esc(activeDemo.hintLevel === 1 ? q.hintStep1 : `${q.hintStep1} · ${q.hintStep2}`)}</div>`
-        : '';
-
-      const fbHtml = activeDemo.feedback
-        ? `<div class="kq-feedback ${activeDemo.feedback.isCorrect ? 'correct' : 'wrong'}">
-             <div>${esc(activeDemo.feedback.explanation)}</div>
-             ${activeDemo.feedback.isCorrect && q.exampleJa ? `<div style="margin-top:6px;font-family:var(--font-ja);">VD: ${esc(q.exampleJa)} ${q.exampleVi ? `— ${esc(q.exampleVi)}` : ''}</div>` : ''}
-           </div>`
-        : '';
-
-      return `
-        <section class="kq-runner-panel" id="kq-comb-sandbox" aria-label="Thử nghiệm Kanji Combination">
-          <div class="kq-section-head" style="margin-bottom:8px;">
-            <div>
-              <span class="kq-badge vermilion">GAME ENGINE M2 · TAP-TO-SLOT & DRAG-DROP</span>
-              <h2 class="kq-section-title" style="margin-top:6px;">🧩 Kanji Combination (${activeDemo.level}) — Câu ${activeDemo.index + 1}/${activeDemo.questions.length}</h2>
-            </div>
-            <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-comb-close">Đóng</button>
-          </div>
-          <div style="text-align:center;margin:10px 0;">
-            <div style="font-size:12.5px;color:var(--ink-muted);font-weight:700;">CHẠM HOẶC KÉO CÁC Ô KANJI ĐỂ GHÉP TỪ CÓ NGHĨA:</div>
-            <div style="font-size:22px;font-weight:900;color:var(--brand-indigo);margin-top:4px;">"${esc(q.promptVi)}"</div>
-          </div>
-          <div class="kq-slot-row">${slotsHtml}</div>
-          <div class="kq-tile-grid">${tilesHtml}</div>
-          ${hintHtml}
-          ${fbHtml}
-          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
-            <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-comb-hint">💡 Gợi ý</button>
-            <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-comb-clear">↺ Xóa khay</button>
-            ${activeDemo.answered
-              ? `<button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-comb-next">${activeDemo.index + 1 >= activeDemo.questions.length ? 'Hoàn thành & Nhận XP →' : 'Câu tiếp theo →'}</button>`
-              : `<button class="kq-btn kq-btn-primary kq-btn-sm" id="kq-comb-check">Kiểm tra đáp án ✓</button>`
-            }
-          </div>
-        </section>
-      `;
-    }
-
-    async function render(container, level) {
+    async function render(container, level, opts = {}) {
       if (!container) return;
       currentContainer = container;
       if (level) currentLevel = String(level).toUpperCase();
+      if (opts.openMode === 'combination') combinationOpen = true;
+
+      if (combinationOpen && kanjiCombinationView) {
+        container.innerHTML = `<div id="kq-comb-host"></div>`;
+        await kanjiCombinationView.render(container.querySelector('#kq-comb-host'), {
+          level: currentLevel,
+          onExit: () => {
+            combinationOpen = false;
+            render(container, currentLevel);
+          }
+        });
+        return;
+      }
 
       container.innerHTML = `<div class="kq-card"><p style="margin:0;color:var(--ink-secondary);">Đang nạp kho Kanji ${currentLevel} qua Content Adapter...</p></div>`;
 
@@ -175,6 +71,11 @@
         kanjiAdapter.getByLevel(currentLevel),
         vocabAdapter.getVerifiedCompounds(currentLevel)
       ]);
+
+      const snap = storage.getMergedSnapshot();
+      const combStats = snap.combinationStats?.byLevel?.[currentLevel];
+      const combMastered = combStats?.masteredIds?.length || 0;
+      const pausedComb = snap.pausedCombination;
 
       const withOnOrKun = kanjiRes.items.filter(k => k.onyomi.length > 0 || k.kunyomi.length > 0).length;
       const withHv = kanjiRes.items.filter(k => k.hanViet).length;
@@ -194,16 +95,24 @@
       `).join('');
 
       const gameModes = [
-        { id: 'combination', icon: '🧩', title: '1. Kanji Combination', badge: `${compounds.length} từ ghép xác minh`, badgeCls: 'jade', desc: 'Kéo thả hoặc chạm ô Kanji vuông ghép thành từ hoàn chỉnh.', runnable: true },
-        { id: 'radical', icon: '🧱', title: '2. Radical Puzzle', badge: 'M3 · KanjiVG + 214 bộ', badgeCls: 'indigo', desc: 'Ghép bộ thủ đã xác minh theo bố cục trái–phải, trên–dưới.', runnable: false },
-        { id: 'reading', icon: '🔊', title: '3. Kanji Reading', badge: `${withOnOrKun} chữ đã lọc None`, badgeCls: 'indigo', desc: 'Phân biệt âm Onyomi / Kunyomi kèm phát âm tiếng Nhật.', runnable: false },
-        { id: 'memory', icon: '🃏', title: '4. Kanji Memory', badge: `${withHv} cặp Hán Việt`, badgeCls: 'indigo', desc: 'Ghép cặp Kanji với Hán Việt, nghĩa tiếng Việt hoặc cách đọc.', runnable: false },
-        { id: 'writing', icon: '✍️', title: '5. Kanji Writing', badge: 'KanjiVG · N5–N1', badgeCls: 'amber', desc: 'Viết tay trên canvas, xem thứ tự nét và chấm điểm tự động.', runnable: false },
-        { id: 'battle', icon: '⚔️', title: '6. Kanji Battle', badge: 'M3 · Boss RPG', badgeCls: 'vermilion', desc: 'Đấu trùm vùng JLPT bằng chuỗi trả lời Kanji gây sát thương.', runnable: false }
+        {
+          id: 'combination',
+          icon: '🧩',
+          title: '1. Kanji Combination',
+          badge: `M3.1 SẴN SÀNG · ${combMastered}/${compounds.length} từ`,
+          badgeCls: 'jade',
+          desc: 'Ghép ô Kanji vuông thành từ có nghĩa (3 độ khó N5–N1, giải thích & phân tích chữ).',
+          ready: true
+        },
+        { id: 'radical', icon: '🧱', title: '2. Radical Puzzle', badge: 'Chờ M3.2 · KanjiVG', badgeCls: 'indigo', desc: 'Ghép bộ thủ đã xác minh theo bố cục trái–phải, trên–dưới.', ready: false },
+        { id: 'reading', icon: '🔊', title: '3. Kanji Reading', badge: `Chờ M3.3 · ${withOnOrKun} chữ`, badgeCls: 'indigo', desc: 'Phân biệt âm Onyomi / Kunyomi kèm phát âm tiếng Nhật.', ready: false },
+        { id: 'memory', icon: '🃏', title: '4. Kanji Memory', badge: `Chờ M3.4 · ${withHv} cặp`, badgeCls: 'indigo', desc: 'Ghép cặp Kanji với Hán Việt, nghĩa tiếng Việt hoặc cách đọc.', ready: false },
+        { id: 'writing', icon: '✍️', title: '5. Kanji Writing', badge: 'Chờ M3.5 · KanjiVG', badgeCls: 'amber', desc: 'Viết tay trên canvas, xem thứ tự nét và chấm điểm tự động.', ready: false },
+        { id: 'battle', icon: '⚔️', title: '6. Kanji Battle', badge: 'Chờ M3.6 · Boss RPG', badgeCls: 'vermilion', desc: 'Đấu trùm vùng JLPT bằng chuỗi trả lời Kanji gây sát thương.', ready: false }
       ];
 
       const modeCardsHtml = gameModes.map(m => `
-        <button class="kq-mode-card ${m.runnable && activeDemo ? 'active-demo' : ''}" data-kanji-mode="${m.id}">
+        <button class="kq-mode-card ${m.ready ? 'active-demo' : ''}" data-kanji-mode="${m.id}">
           <div class="kq-mode-head">
             <div class="kq-mode-icon" aria-hidden="true">${m.icon}</div>
             <span class="kq-badge ${m.badgeCls}">${esc(m.badge)}</span>
@@ -245,15 +154,15 @@
             ${kanjiRes.stats.duplicateCount > 0 ? `· đã gộp ${kanjiRes.stats.duplicateCount} bản trùng` : ''}
             ${kanjiRes.stats.noneFilteredCount > 0 ? `· đã lọc ${kanjiRes.stats.noneFilteredCount} chuỗi "None"` : ''}
           </div>
-          <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-launch-comb-btn">▶ Chơi thử Kanji Combination (${currentLevel})</button>
+          <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-launch-comb-btn">
+            ${pausedComb ? `▶ Tiếp tục Kanji Combination (${esc(pausedComb.level)})` : `▶ Chơi Kanji Combination (${currentLevel})`}
+          </button>
         </div>
-
-        ${renderCombinationPanel()}
 
         <div class="kq-section-head">
           <div>
             <h2 class="kq-section-title">🎮 6 Chế độ chơi Kanji Workshop</h2>
-            <p class="kq-section-sub">Lõi Game Engine đã sẵn sàng ở M2 — đủ 6 chế độ hoàn chỉnh ở Milestone 3</p>
+            <p class="kq-section-sub">M3.1 đã mở hoàn chỉnh Kanji Combination Puzzle (N5–N1) · Các game còn lại triển khai từng bước theo phê duyệt</p>
           </div>
         </div>
         <div class="kq-mode-grid">${modeCardsHtml}</div>
@@ -269,16 +178,13 @@
         <div class="kq-kanji-grid">${kanjiCardsHtml}</div>
       `;
 
-      // Bind level tabs
       container.querySelectorAll('[data-kanji-lvl]').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeDemo = null;
           searchTerm = '';
           render(container, btn.getAttribute('data-kanji-lvl'));
         });
       });
 
-      // Bind search
       const searchEl = container.querySelector('#kq-kanji-search');
       if (searchEl) {
         searchEl.addEventListener('input', e => {
@@ -287,106 +193,25 @@
         });
       }
 
-      // Bind Combination launch
-      const launchBtn = container.querySelector('#kq-launch-comb-btn');
-      if (launchBtn) launchBtn.addEventListener('click', () => startCombinationPreview(currentLevel));
+      container.querySelector('#kq-launch-comb-btn')?.addEventListener('click', () => openCombination(currentLevel));
 
       container.querySelectorAll('[data-kanji-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
           const mode = btn.getAttribute('data-kanji-mode');
           if (mode === 'combination') {
-            startCombinationPreview(currentLevel);
+            openCombination(currentLevel);
           } else {
-            showToast('Chế độ này sẽ được mở đầy đủ trong Milestone 3 – Kanji Quest!');
+            showToast('Chế độ này sẽ được triển khai ở giai đoạn tiếp theo sau khi Owner nghiệm thu M3.1!');
           }
         });
       });
 
-      // Bind TTS
       container.querySelectorAll('[data-speak-ja]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          audioService.speakJapanese(btn.getAttribute('data-speak-ja'));
-        });
+        btn.addEventListener('click', () => audioService.speakJapanese(btn.getAttribute('data-speak-ja')));
       });
-
-      // Bind active combination sandbox controls (Tap-to-Slot + Drag & Drop)
-      if (activeDemo) {
-        const closeBtn = container.querySelector('#kq-comb-close');
-        if (closeBtn) closeBtn.addEventListener('click', () => { activeDemo = null; render(container, currentLevel); });
-
-        container.querySelectorAll('[data-tile-id]').forEach(tileEl => {
-          const tid = tileEl.getAttribute('data-tile-id');
-          tileEl.addEventListener('click', () => {
-            if (activeDemo.answered) return;
-            activeDemo.slotSession.tapTile(tid);
-            activeDemo.feedback = null;
-            render(container, currentLevel);
-          });
-          tileEl.addEventListener('dragstart', e => {
-            if (e.dataTransfer) e.dataTransfer.setData('text/plain', tid);
-          });
-        });
-
-        container.querySelectorAll('[data-slot-idx]').forEach(slotEl => {
-          const idx = Number(slotEl.getAttribute('data-slot-idx'));
-          slotEl.addEventListener('click', () => {
-            if (activeDemo.answered) return;
-            activeDemo.slotSession.tapSlot(idx);
-            activeDemo.feedback = null;
-            render(container, currentLevel);
-          });
-          slotEl.addEventListener('dragover', e => {
-            e.preventDefault();
-            slotEl.classList.add('drag-over');
-          });
-          slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drag-over'));
-          slotEl.addEventListener('drop', e => {
-            e.preventDefault();
-            slotEl.classList.remove('drag-over');
-            if (activeDemo.answered) return;
-            const tid = e.dataTransfer?.getData('text/plain');
-            if (tid) {
-              activeDemo.slotSession.placeTileInSlot(tid, idx);
-              activeDemo.feedback = null;
-              render(container, currentLevel);
-            }
-          });
-        });
-
-        const hintBtn = container.querySelector('#kq-comb-hint');
-        if (hintBtn) hintBtn.addEventListener('click', () => {
-          activeDemo.hintLevel = Math.min(2, activeDemo.hintLevel + 1);
-          render(container, currentLevel);
-        });
-
-        const clearBtn = container.querySelector('#kq-comb-clear');
-        if (clearBtn) clearBtn.addEventListener('click', () => {
-          if (activeDemo.answered) return;
-          activeDemo.slotSession.clearAll();
-          activeDemo.feedback = null;
-          render(container, currentLevel);
-        });
-
-        const checkBtn = container.querySelector('#kq-comb-check');
-        if (checkBtn) checkBtn.addEventListener('click', () => {
-          const q = activeDemo.questions[activeDemo.index];
-          const vals = activeDemo.slotSession.getState().values;
-          const res = validationEngine.validateCombination(q, vals, activeDemo.verifiedCompounds);
-          activeDemo.feedback = res;
-          if (res.isCorrect) {
-            activeDemo.score++;
-            activeDemo.answered = true;
-            audioService.speakJapanese(q.targetWord);
-          }
-          render(container, currentLevel);
-        });
-
-        const nextBtn = container.querySelector('#kq-comb-next');
-        if (nextBtn) nextBtn.addEventListener('click', advanceDemoQuestion);
-      }
     }
 
-    return { render };
+    return { render, openCombination, saveIfLeaving };
   }
 
   return { createKanjiView };

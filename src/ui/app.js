@@ -184,6 +184,8 @@
       backdrop.hidden = false;
     }
 
+    const combinationEngine = KQ.KanjiCombinationEngine;
+
     const sharedCtx = {
       registry,
       kanjiAdapter,
@@ -193,6 +195,7 @@
       questionEngine,
       validationEngine,
       dragDropEngine,
+      combinationEngine,
       xpEngine,
       rewardEngine,
       progressEngine,
@@ -206,6 +209,11 @@
       navigateTo: (area, opts) => navigateTo(area, opts)
     };
 
+    const kanjiCombinationView = KQ.KanjiCombinationView
+      ? KQ.KanjiCombinationView.createKanjiCombinationView(sharedCtx)
+      : null;
+    sharedCtx.kanjiCombinationView = kanjiCombinationView;
+
     const homeView = KQ.HomeView.createHomeView(sharedCtx);
     const kanjiView = KQ.KanjiView.createKanjiView(sharedCtx);
     const vocabView = KQ.VocabView.createVocabView(sharedCtx);
@@ -216,6 +224,7 @@
       const target = AREAS.includes(area) ? area : 'home';
       audioService.stop();
       if (target !== 'challenge') challengeView.stopExamTimer();
+      if (target !== 'kanji') kanjiView.saveIfLeaving();
 
       currentArea = target;
       if (opts.level) {
@@ -242,7 +251,7 @@
       const container = document.getElementById(`kq-view-${target}`);
       try {
         if (target === 'home') homeView.render(container);
-        else if (target === 'kanji') await kanjiView.render(container, opts.level);
+        else if (target === 'kanji') await kanjiView.render(container, opts.level, { openMode: opts.mode });
         else if (target === 'vocabulary') await vocabView.render(container, opts.level);
         else if (target === 'grammar') await grammarView.render(container, opts.level);
         else if (target === 'challenge') await challengeView.render(container, opts.level);
@@ -279,8 +288,20 @@
       if (e.key === 'Escape' && backdrop && !backdrop.hidden) backdrop.hidden = true;
     });
 
+    // Auto-save active Kanji Combination session on page unload/reload
+    window.addEventListener('beforeunload', () => {
+      if (kanjiCombinationView) kanjiCombinationView.savePausedIfActive();
+    });
+
     // Expose safe router handle for automated verification
-    KQ.app = { navigateTo, applyTheme, storage, registry, getArea: () => currentArea };
+    KQ.app = {
+      navigateTo,
+      applyTheme,
+      storage,
+      registry,
+      kanjiCombinationView,
+      getArea: () => currentArea
+    };
 
     // Init
     applyTheme(storage.getTheme());
