@@ -49,8 +49,6 @@ The golden-data verifier uses an external Windows manifest at `D:\\AI-Developmen
 - `n1.json`
 - `n2.json`
 - `n3.json`
-- `n4.json` (normalizes literal `None` readings if present; no records removed)
-- `n5.json` (normalizes literal `None` readings if present; no records removed)
 - `n2_grammar.json`
 - `n3_grammar.json`
 - `docs/DATA_CLEANUP_REPORT.md`
