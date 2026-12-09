@@ -185,6 +185,9 @@
     }
 
     const combinationEngine = KQ.KanjiCombinationEngine;
+    const kanjiGamesEngine = KQ.KanjiGamesEngine;
+    const writingEngine = KQ.KanjiWritingEngine;
+    const verifiedRadicals = KQ.VerifiedRadicals;
 
     const sharedCtx = {
       registry,
@@ -192,10 +195,13 @@
       vocabAdapter,
       grammarAdapter,
       jlptAdapter,
+      verifiedRadicals,
       questionEngine,
       validationEngine,
       dragDropEngine,
       combinationEngine,
+      kanjiGamesEngine,
+      writingEngine,
       xpEngine,
       rewardEngine,
       progressEngine,
@@ -212,7 +218,15 @@
     const kanjiCombinationView = KQ.KanjiCombinationView
       ? KQ.KanjiCombinationView.createKanjiCombinationView(sharedCtx)
       : null;
+    const kanjiGamesView = KQ.KanjiGamesView
+      ? KQ.KanjiGamesView.createKanjiGamesView(sharedCtx)
+      : null;
+    const kanjiWritingView = KQ.KanjiWritingView
+      ? KQ.KanjiWritingView.createKanjiWritingView(sharedCtx)
+      : null;
     sharedCtx.kanjiCombinationView = kanjiCombinationView;
+    sharedCtx.kanjiGamesView = kanjiGamesView;
+    sharedCtx.kanjiWritingView = kanjiWritingView;
 
     const homeView = KQ.HomeView.createHomeView(sharedCtx);
     const kanjiView = KQ.KanjiView.createKanjiView(sharedCtx);
@@ -300,6 +314,8 @@
       storage,
       registry,
       kanjiCombinationView,
+      kanjiGamesView,
+      kanjiWritingView,
       getArea: () => currentArea
     };
 

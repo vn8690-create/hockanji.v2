@@ -1157,3 +1157,249 @@
   border: 1px solid var(--border-subtle);
 }
 
+/* ---- MILESTONE 3.2: RADICAL PUZZLE ---- */
+.kq-rad-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px auto;
+}
+
+.kq-rad-layout.is-tb {
+  flex-direction: column;
+}
+
+.kq-rad-layout.is-wrap {
+  gap: 14px;
+}
+
+.kq-rad-deck {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+@media (min-width: 680px) {
+  .kq-rad-deck {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.kq-rad-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-tile);
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) ease;
+}
+
+.kq-rad-tile:hover:not(:disabled) {
+  border-color: var(--brand-indigo);
+  transform: translateY(-2px);
+}
+
+.kq-rad-tile.used {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.kq-rad-glyph {
+  font-family: var(--font-ja);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kq-rad-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ---- MILESTONE 3.4: KANJI MEMORY ---- */
+.kq-mem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+@media (min-width: 680px) {
+  .kq-mem-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+}
+
+.kq-mem-card {
+  min-height: 82px;
+  padding: 10px 6px;
+  border-radius: 15px;
+  border: 2px solid var(--border-strong);
+  background: linear-gradient(135deg, var(--brand-indigo), #243C68);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-serif-ja);
+  font-size: 24px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-tile);
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast) ease;
+}
+
+.kq-mem-card.flipped {
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  border-color: var(--brand-indigo);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.kq-mem-card.flipped.is-kanji {
+  font-family: var(--font-serif-ja);
+  font-size: 32px;
+}
+
+.kq-mem-card.matched {
+  background: var(--state-correct-bg);
+  border-color: var(--state-correct);
+  color: var(--state-correct);
+  box-shadow: none;
+  opacity: 0.86;
+}
+
+/* ---- MILESTONE 3.5: KANJI WRITING STUDIO ---- */
+.kq-write-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 760px) {
+  .kq-write-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.kq-write-panel {
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.kq-write-panel.is-blind .kq-write-svg-box {
+  filter: blur(16px);
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.kq-write-svg-box {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 14px;
+  background: #FFFDF7;
+  border: 1.5px solid #D9D1BE;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+
+.kq-write-board {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 14px;
+  background: #FFFDF7;
+  border: 2px solid #D9D1BE;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.kq-write-crosshair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgba(217, 78, 59, 0.25) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(217, 78, 59, 0.25) 50%, transparent calc(50% + 0.5px));
+}
+
+.kq-write-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif-ja);
+  font-size: 205px;
+  line-height: 1;
+  color: #1C2434;
+  user-select: none;
+  pointer-events: none;
+}
+
+.kq-write-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ---- MILESTONE 3.6: KANJI BATTLE RPG ---- */
+.kq-battle-arena {
+  background: linear-gradient(135deg, #1E2944 0%, #2D2352 60%, #4A1F38 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.kq-boss-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.kq-boss-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 208, 117, 0.75);
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  flex-shrink: 0;
+}
+
+.kq-battle-kanji-box {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+
+
