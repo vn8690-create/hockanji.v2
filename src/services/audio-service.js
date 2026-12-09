@@ -19,7 +19,8 @@
     return String(input || '')
       .replace(/<rt[^>]*>.*?<\/rt>/gi, '')
       .replace(/<rp[^>]*>.*?<\/rp>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
+      .replace(/<(?:br\s*\/?|\/p|\/div)>/gi, ' ')
+      .replace(/<[^>]+>/g, '')
       .replace(/[～~]/g, '')
       .replace(/\s+/g, ' ')
       .trim();

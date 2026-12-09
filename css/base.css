@@ -279,15 +279,6 @@ button {
   border-bottom: 1px solid var(--border-subtle);
 }
 
-@media (min-width: 960px) {
-  .kq-topbar {
-    padding: 0 28px;
-  }
-  .kq-topbar-mobile-brand {
-    display: none;
-  }
-}
-
 .kq-topbar-mobile-brand {
   display: flex;
   align-items: center;
@@ -299,6 +290,15 @@ button {
   border: none;
   background: transparent;
   padding: 0;
+}
+
+@media (min-width: 960px) {
+  .kq-topbar {
+    padding: 0 28px;
+  }
+  .kq-topbar-mobile-brand {
+    display: none;
+  }
 }
 
 .kq-topbar-mobile-brand .kq-mini-crest {
