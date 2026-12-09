@@ -1,0 +1,745 @@
+/* ==========================================================================
+   KANJI QUEST — 5-Area Page Layouts
+   HOME, KANJI WORKSHOP, VOCABULARY WORLD, GRAMMAR ARENA, CHALLENGE
+   ========================================================================== */
+
+/* ---- AREA 1: HOME ---- */
+.kq-home-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-indigo) 0%, #1F365B 58%, #342A5E 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 12px 28px rgba(28, 36, 52, 0.18);
+}
+
+.kq-home-hero::after {
+  content: '冒険';
+  position: absolute;
+  right: 16px;
+  bottom: -14px;
+  font-family: var(--font-serif-ja);
+  font-size: 112px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.kq-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 760px) {
+  .kq-home-hero {
+    padding: 24px 26px;
+  }
+  .kq-hero-grid {
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: center;
+  }
+}
+
+.kq-hero-player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.kq-hero-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(245, 180, 66, 0.85);
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.kq-hero-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.kq-hero-title {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 600;
+}
+
+.kq-hero-xp-wrap {
+  margin-top: 12px;
+}
+
+.kq-hero-xp-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 6px;
+}
+
+.kq-hero-xp-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.kq-hero-xp-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F5B442, #FF8E6E);
+}
+
+.kq-hero-continue {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kq-hero-continue-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFD075;
+}
+
+.kq-hero-continue-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.kq-hero-continue-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Home 2-Column Dashboard Row */
+.kq-home-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 820px) {
+  .kq-home-row {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.kq-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.kq-quest-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.kq-quest-item.done {
+  background: var(--state-correct-bg);
+  border-color: color-mix(in srgb, var(--state-correct) 30%, transparent);
+}
+
+.kq-quest-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.kq-quest-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.kq-quest-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.kq-quest-prog {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* 5-Region Journey Map */
+.kq-region-map {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 760px) {
+  .kq-region-map {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .kq-region-map {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.kq-region-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.kq-region-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.kq-region-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kq-region-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.kq-region-card[data-level="N5"] .kq-region-pill { background: var(--region-n5-bg); color: var(--region-n5); }
+.kq-region-card[data-level="N4"] .kq-region-pill { background: var(--region-n4-bg); color: var(--region-n4); }
+.kq-region-card[data-level="N3"] .kq-region-pill { background: var(--region-n3-bg); color: var(--region-n3); }
+.kq-region-card[data-level="N2"] .kq-region-pill { background: var(--region-n2-bg); color: var(--region-n2); }
+.kq-region-card[data-level="N1"] .kq-region-pill { background: var(--region-n1-bg); color: var(--region-n1); }
+
+.kq-region-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.kq-region-ja {
+  font-family: var(--font-serif-ja);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.kq-stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kq-stage-btn {
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+  color: var(--ink-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.kq-stage-btn:hover {
+  border-color: var(--brand-indigo);
+  color: var(--brand-indigo);
+}
+
+/* Achievements Strip */
+.kq-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 760px) {
+  .kq-ach-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.kq-ach-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 13px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  opacity: 0.68;
+}
+
+.kq-ach-card.unlocked {
+  opacity: 1;
+  background: var(--bg-surface);
+  border-color: var(--brand-amber);
+}
+
+.kq-ach-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-amber-soft);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* ---- GAME MODE CARDS GRID (2-col mobile, 3-col desktop — NO orphans on 6 cards!) ---- */
+.kq-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 820px) {
+  .kq-mode-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+.kq-mode-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.kq-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-indigo);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.kq-mode-card.active-demo {
+  border-color: var(--brand-vermilion);
+  box-shadow: 0 0 0 3px var(--brand-vermilion-soft);
+}
+
+.kq-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kq-mode-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--brand-indigo-soft);
+  color: var(--brand-indigo);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.kq-mode-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.kq-mode-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+/* ---- AREA 2: KANJI WORKSHOP ---- */
+.kq-kanji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 12px;
+}
+
+.kq-kanji-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-card);
+}
+
+.kq-kanji-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kq-kanji-glyph {
+  font-family: var(--font-serif-ja);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--ink-primary);
+}
+
+.kq-kanji-hv {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--brand-vermilion);
+  letter-spacing: 0.04em;
+}
+
+.kq-kanji-meaning {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.kq-kanji-readings {
+  font-family: var(--font-ja);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---- AREA 3: VOCABULARY WORLD ---- */
+.kq-vocab-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 760px) {
+  .kq-vocab-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kq-vocab-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.kq-vocab-card.mastered {
+  border-color: var(--brand-jade);
+}
+
+.kq-vocab-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kq-vocab-word {
+  font-family: var(--font-ja);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.kq-vocab-kana {
+  font-family: var(--font-ja);
+  font-size: 13px;
+  color: var(--brand-indigo);
+  font-weight: 700;
+}
+
+.kq-vocab-ex {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-surface-soft);
+  font-size: 12.5px;
+}
+
+.kq-vocab-ex-ja {
+  font-family: var(--font-ja);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.kq-vocab-ex-vi {
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+/* ---- AREA 4: GRAMMAR ARENA ---- */
+.kq-grammar-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 820px) {
+  .kq-grammar-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kq-grammar-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.kq-grammar-pattern {
+  font-family: var(--font-ja);
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--brand-indigo);
+}
+
+.kq-grammar-meaning {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.kq-grammar-exp {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.kq-grammar-ex {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg-surface-soft);
+  border-left: 3px solid var(--brand-vermilion);
+}
+
+.kq-grammar-ex-ja {
+  font-family: var(--font-ja);
+  font-size: 15px;
+  line-height: 1.85;
+  font-weight: 600;
+}
+
+.kq-grammar-ex-ja ruby rt {
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.kq-gram-hl {
+  background: var(--brand-amber-soft);
+  color: var(--ink-primary);
+  padding: 1px 4px;
+  border-radius: 5px;
+}
+
+/* ---- AREA 5: CHALLENGE (JLPT + READING + WEAKNESS) ---- */
+.kq-challenge-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 820px) {
+  .kq-challenge-grid {
+    grid-template-columns: 1.25fr 0.75fr;
+  }
+}
+
+.kq-exam-hero {
+  background: linear-gradient(135deg, #1E3254, #2B4C7E);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kq-exam-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kq-exam-meta-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kq-weakness-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.kq-weak-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.kq-reading-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .kq-reading-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kq-reading-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.kq-reading-item:hover {
+  border-color: var(--brand-indigo);
+}
+
+/* Live Exam / Reading Runner Panel */
+.kq-runner-panel {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--brand-indigo);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card-hover);
+}
+
+.kq-passage-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px;
+  font-family: var(--font-ja);
+  font-size: 15.5px;
+  line-height: 1.9;
+  margin: 12px 0;
+  white-space: pre-wrap;
+}
+
+.kq-option-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+@media (min-width: 640px) {
+  .kq-option-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kq-option-btn {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-ja);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: left;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.kq-option-btn:hover {
+  border-color: var(--brand-indigo);
+  background: var(--brand-indigo-soft);
+}
+
+.kq-option-btn.selected {
+  border-color: var(--brand-indigo);
+  background: var(--brand-indigo);
+  color: #fff;
+}
+
+.kq-option-btn.correct {
+  border-color: var(--state-correct);
+  background: var(--state-correct-bg);
+  color: var(--state-correct);
+}
+
+.kq-option-btn.wrong {
+  border-color: var(--state-wrong);
+  background: var(--state-wrong-bg);
+  color: var(--state-wrong);
+}

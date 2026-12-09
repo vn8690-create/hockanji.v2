@@ -1,478 +1,164 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="daylight">
 <head>
-    <meta charset="UTF-8">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="viewport"
-      content="width=device-width,
-               initial-scale=1,
-               viewport-fit=cover">
-    <title>Học tiếng Nhật · JLPT N5–N1</title>
-    <link rel="stylesheet" href="./style.css?v=20260910-vocab-menu-v1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KANJI QUEST – 日本語冒険 · Học tiếng Nhật JLPT N5–N1</title>
+  <meta name="description" content="KANJI QUEST – 日本語冒険: Ứng dụng học tiếng Nhật dạng Game RPG từ JLPT N5 đến N1. Bảo toàn đề thi thử JLPT chuẩn (N5: 43 câu/10 Mondai/60 phút)." />
+  <link rel="stylesheet" href="./css/tokens.css?v=20261209-m2" />
+  <link rel="stylesheet" href="./css/base.css?v=20261209-m2" />
+  <link rel="stylesheet" href="./css/components.css?v=20261209-m2" />
+  <link rel="stylesheet" href="./css/areas.css?v=20261209-m2" />
 </head>
 <body>
+  <div class="kq-shell">
+    <!-- DESKTOP LEFT SIDEBAR (5 AREAS) -->
+    <aside class="kq-sidebar" aria-label="Điều hướng chính trên máy tính">
+      <button class="kq-brand" data-area-nav="home" aria-label="Về trang chủ KANJI QUEST">
+        <span class="kq-brand-crest" aria-hidden="true">漢</span>
+        <span class="kq-brand-text">
+          <span class="kq-brand-title">KANJI QUEST</span>
+          <span class="kq-brand-sub">日本語冒険 · N5–N1</span>
+        </span>
+      </button>
 
-    <div class="app-container">
-        <header class="app-header">
-            <div class="logo" onclick="ChuyenTab('man-home')">HỌC TIẾNG NHẬT</div>
-            <div class="score-box">XP: <span id="id-xp">0</span></div>
-        </header>
-
-        <main class="app-main">
-            
-            <section id="man-home" class="man-hinh active">
-                <div class="home-hero">
-                    <span class="eyebrow">JLPT STUDY SYSTEM</span>
-                    <h1>Mỗi ngày tiến bộ<br><em>một chút tiếng Nhật.</em></h1>
-                    <p>Kanji, ngữ pháp, đọc hiểu và đề luyện được thiết kế thành một lộ trình thống nhất.</p>
-                    <button onclick="ChuyenTab('man-study-hub')">Tiếp tục học →</button>
-                </div>
-                <article class="daily-mission-card">
-                    <div class="daily-mission-head">
-                        <button class="learner-chip" onclick="MoHoSoNguoiHoc()"><span id="home-user-avatar">🦊</span><b id="home-user-name">Học viên JLPT</b><small id="home-user-id">JLPT------</small></button>
-                        <div class="streak-chip"><span>🔥</span><b id="daily-streak">0</b><small>ngày liên tục</small></div>
-                    </div>
-                    <div class="daily-title"><span><small>NHIỆM VỤ HÔM NAY</small><strong id="daily-complete-count">0/3 hoàn thành</strong></span><em id="daily-percent">0%</em></div>
-                    <div class="daily-progress"><i id="daily-progress-bar"></i></div>
-                    <div class="daily-mission-list">
-                        <div><span>⚡</span><p><b>Kiếm 30 XP</b><small id="mission-xp-text">0/30 XP</small></p><i id="mission-xp-check">○</i></div>
-                        <div><span>答</span><p><b>Trả lời 10 câu</b><small id="mission-question-text">0/10 câu</small></p><i id="mission-question-check">○</i></div>
-                        <div><span>↻</span><p><b id="mission-review-title">Ôn lại 3 câu sai</b><small id="mission-review-text">0/3 câu</small></p><i id="mission-review-check">○</i></div>
-                    </div>
-                    <button class="daily-start" onclick="ChuyenTab('man-study-hub')">BẮT ĐẦU 10 PHÚT HỌC →</button>
-                </article>
-                <div class="huong-dan-box">
-                    <p>⚡ <strong>HỌC KANJI:</strong> Cày từ vựng từ N5 đến N1 kèm timeline âm thanh sinh động.</p>
-                    <p>📚 <strong>NGỮ PHÁP:</strong> Trọn gói cấu trúc từ N5 đến N1 chống nản có Furigana trực quan.</p>
-                    <p>📖 <strong>ĐỌC HIỂU:</strong> Đọc theo cấp độ, làm câu hỏi và xem giải thích ngay sau bài.</p>
-                    <p>⚔️ <strong>PHẦN TEST:</strong> Đấu trường trắc nghiệm tính điểm nâng cao phản xạ.</p>
-                </div>
-            </section>
-
-            <section id="man-profile" class="man-hinh">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow">HỒ SƠ NGƯỜI HỌC</span><h2>Danh tính JLPT của bạn</h2></div><button class="nut-quay-lai" onclick="ChuyenTab('man-home')">QUAY LẠI</button></div>
-                <article class="profile-card">
-                    <div id="profile-avatar-preview" class="profile-avatar">🦊</div>
-                    <label>Biệt danh<input id="profile-nickname" maxlength="18" placeholder="Học viên JLPT"></label>
-                    <label>ID học viên<input id="profile-id" readonly></label>
-                    <div class="avatar-picker" aria-label="Chọn avatar">
-                        <button onclick="ChonAvatar('🦊',this)">🦊</button><button onclick="ChonAvatar('🐼',this)">🐼</button><button onclick="ChonAvatar('🐯',this)">🐯</button><button onclick="ChonAvatar('🐧',this)">🐧</button><button onclick="ChonAvatar('🤖',this)">🤖</button><button onclick="ChonAvatar('🥷',this)">🥷</button>
-                    </div>
-                    <label class="privacy-toggle"><input id="profile-public-name" type="checkbox"><span><b>Cho phép hiện biệt danh trên bảng xếp hạng</b><small>Tắt mặc định: sau này bảng xếp hạng chỉ hiện avatar và ID rút gọn.</small></span></label>
-                    <button class="profile-save" onclick="LuuHoSoNguoiHoc()">LƯU HỒ SƠ</button>
-                    <p>Dữ liệu hiện chỉ được lưu trên thiết bị này. App chưa gửi thông tin lên máy chủ.</p>
-                </article>
-            </section>
-
-            <section id="man-study-hub" class="man-hinh">
-                <div class="section-heading"><span class="eyebrow">LỘ TRÌNH HỌC</span><h2>Hôm nay học gì?</h2><p>Chọn một kỹ năng và tiếp tục đúng nhịp của bạn.</p></div>
-                <button class="n5-path-banner" onclick="MoLoTrinhN5()">
-                    <span class="path-badge">N5</span><span><small>LỘ TRÌNH ĐỀ XUẤT</small><b>Hán Việt → Ngữ pháp → Đọc hiểu</b><em id="n5-path-summary">Bắt đầu hành trình N5</em></span><strong>→</strong>
-                </button>
-                <button class="n5-path-banner n4-path-banner" onclick="MoLoTrinhN4()"><span class="path-badge">N4</span><span><small>LỘ TRÌNH TIẾP THEO</small><b>Kanji mở rộng → Ngữ pháp → Đọc hiểu</b><em id="n4-path-summary">Bắt đầu hành trình N4</em></span><strong>→</strong></button>
-                <div class="study-grid">
-                    <button class="study-card kanji-card" onclick="ChuyenTab('man-kanji')"><span>漢</span><div><small>TỪ VỰNG & VIẾT</small><h3>Kanji</h3><p>Flashcard, phát âm và luyện viết tay.</p></div><b>→</b></button>
-                    <button class="study-card vocab-card" onclick="MoMenuTuVung()"><span>語</span><div><small>文字・語彙 · N5–N1</small><h3>Từ vựng</h3><p>Chọn cấp độ, học cách đọc, nghĩa và kiểm tra nhanh.</p></div><b>→</b></button>
-                    <button class="study-card grammar-card" onclick="ChuyenTab('man-grammar-levels')"><span>文</span><div><small>MẪU CÂU</small><h3>Ngữ pháp</h3><p>Cấu trúc, ví dụ và furigana trực quan.</p></div><b>→</b></button>
-                    <button class="study-card reading-card" onclick="MoCapDoDocHieu()"><span>読</span><div><small>LUYỆN ĐỌC</small><h3>Đọc hiểu</h3><p>Bài đọc ngắn, câu hỏi và giải thích.</p></div><b>→</b></button>
-                    <button class="study-card writing-test-card" onclick="MoManThiViet()"><span>書</span><div><small>CHẤM ĐIỂM NÉT</small><h3>Thi viết Kanji</h3><p>Viết từ trí nhớ, nhận điểm 0–100.</p></div><b>→</b></button>
-                </div>
-            </section>
-
-            <section id="man-n4-path" class="man-hinh">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow">JLPT N4 ROADMAP</span><h2>Lộ trình chinh phục N4</h2></div><button class="nut-quay-lai" onclick="ChuyenTab('man-study-hub')">QUAY LẠI</button></div>
-                <article class="readiness-card n4-readiness"><div class="readiness-ring" id="n4-readiness-ring"><strong id="n4-readiness-score">0</strong><small>%</small></div><div><small>MỨC SẴN SÀNG N4</small><h3 id="n4-readiness-title">Bắt đầu xây nền N4</h3><p id="n4-readiness-note">Học đúng thứ tự để không bị ngợp bởi Kanji và mẫu câu mới.</p></div></article>
-                <div class="n5-path-list">
-                    <article class="path-stage"><span>01</span><div><small>TẠO ĐÀ BẰNG HÁN VIỆT</small><h3>186 Kanji N4</h3><p>Học âm Hán Việt, On/Kun và từ ghép trước khi luyện cách đọc.</p><div class="stage-progress"><i id="n4-kanji-bar"></i></div><em id="n4-kanji-status">Chưa bắt đầu</em></div><button onclick="MoChonNgay('n4')">Học Kanji</button></article>
-                    <article class="path-stage"><span>02</span><div><small>文字・語彙</small><h3>Kho từ vựng N4 theo ngữ cảnh</h3><p>Học cách đọc cả từ, nghĩa, câu ví dụ và kiểm tra nhanh theo dạng JLPT.</p><div class="stage-progress"><i id="n4-vocab-bar"></i></div><em id="n4-vocab-status">Chưa bắt đầu</em></div><button onclick="MoKhoTuVungJLPT('n4')">Học từ vựng</button></article>
-                    <article class="path-stage"><span>03</span><div><small>DỰNG KHUNG CÂU</small><h3>63 mẫu ngữ pháp cốt lõi</h3><p>Học ý nghĩa, cách nối và ví dụ trước khi làm bài kiểm tra.</p><div class="stage-progress"><i id="n4-grammar-bar"></i></div><em id="n4-grammar-status">Chưa có kết quả</em></div><button onclick="TaiDuLieuHoc('grammar','n4_grammar')">Học ngữ pháp</button></article>
-                    <article class="path-stage"><span>04</span><div><small>ĐỌC HIỂU ỨNG DỤNG</small><h3>Đời sống, thư từ và thông báo</h3><p>Đọc dài hơn N5 nhưng vẫn giới hạn trong nền kiến thức N4.</p><div class="stage-progress"><i id="n4-reading-bar"></i></div><em id="n4-reading-status">0 bài hoàn thành</em></div><button onclick="TaiDanhSachBaiDoc('n4')">Luyện đọc</button></article>
-                    <article class="path-stage review-stage"><span>05</span><div><small>KHẮC PHỤC ĐIỂM YẾU</small><h3>Sửa câu sai N4</h3><p>Câu sai được gom riêng, trả lời đúng lại mới được xóa.</p><em id="n4-mistake-status">Chưa có câu cần ôn</em></div><button id="n4-review-button" onclick="BatDauOnCauSai('n4')">Ôn câu sai</button></article>
-                    <article class="path-stage mock-stage"><span>06</span><div><small>5 VÒNG ĐỀ・208 CÂU CHUẨN NGỮ CẢNH</small><h3>Thi thử N4 chuẩn cấu trúc JLPT</h3><p>Mỗi lượt đúng 57 câu/11 Mondai/80 phút (25p Từ vựng + 55p Ngữ pháp &amp; Đọc hiểu); giữ nguyên cụm bài đọc và mở lời giải sau khi nộp bài.</p><em id="n4-mock-status">Chưa thi thử</em></div><button onclick="BatDauThiThu('n4')">Tạo đề N4</button></article>
-                </div><p class="readiness-disclaimer">Điểm sẵn sàng là chỉ báo luyện tập trong app, không thay thế kết quả JLPT chính thức.</p>
-            </section>
-
-            <section id="man-n5-path" class="man-hinh">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow">JLPT N5 ROADMAP</span><h2>Lộ trình chinh phục N5</h2></div><button class="nut-quay-lai" onclick="ChuyenTab('man-study-hub')">QUAY LẠI</button></div>
-                <article class="readiness-card">
-                    <div class="readiness-ring" id="n5-readiness-ring"><strong id="n5-readiness-score">0</strong><small>%</small></div>
-                    <div><small>MỨC SẴN SÀNG HIỆN TẠI</small><h3 id="n5-readiness-title">Bắt đầu xây nền</h3><p id="n5-readiness-note">Hoàn thành từng chặng để hệ thống đánh giá chính xác hơn.</p></div>
-                </article>
-                <div class="n5-path-list">
-                    <article class="path-stage"><span>01</span><div><small>GIAI ĐOẠN TẠO ĐÀ</small><h3>Hán Việt & Kanji nền tảng</h3><p>99 chữ N5, từ ghép và luyện viết. Học âm quen thuộc trước để không bị ngợp.</p><div class="stage-progress"><i id="n5-kanji-bar"></i></div><em id="n5-kanji-status">0/10 ngày học</em></div><button onclick="MoChonNgay('n5')">Học ngay</button></article>
-                    <article class="path-stage"><span>02</span><div><small>GIAI ĐOẠN DỰNG KHUNG</small><h3>Ngữ pháp cốt lõi</h3><p>60 mẫu câu N5, ví dụ ngắn và kiểm tra nhận biết ý nghĩa.</p><div class="stage-progress"><i id="n5-grammar-bar"></i></div><em id="n5-grammar-status">Chưa có kết quả</em></div><button onclick="TaiDuLieuHoc('grammar','n5_grammar')">Học ngay</button></article>
-                    <article class="path-stage"><span>03</span><div><small>GIAI ĐOẠN ỨNG DỤNG</small><h3>Đọc hiểu tăng dần</h3><p>Câu ngắn → tin nhắn → thông báo → tìm thông tin, chỉ dùng kiến thức phù hợp N5.</p><div class="stage-progress"><i id="n5-reading-bar"></i></div><em id="n5-reading-status">0 bài hoàn thành</em></div><button onclick="TaiDanhSachBaiDoc('n5')">Luyện đọc</button></article>
-                    <article class="path-stage review-stage"><span>04</span><div><small>VÒNG LẶP GHI NHỚ</small><h3>Sửa câu sai</h3><p>Những câu làm sai được lưu trên máy và đưa trở lại thành bài ôn riêng.</p><em id="n5-mistake-status">Chưa có câu cần ôn</em></div><button id="n5-review-button" onclick="BatDauOnCauSai()">Ôn câu sai</button></article>
-                    <article class="path-stage mock-stage"><span>05</span><div><small>129 CÂU・3 BỘ ĐỀ GỐC</small><h3>Thi thử N5 chuẩn JLPT</h3><p>Mỗi lượt tạo mã đề mới, khóa đúng 43 câu/10 Mondai/60 phút (20p Từ vựng + 40p Ngữ pháp &amp; Đọc hiểu) và giữ nguyên cụm bài đọc.</p><em id="n5-mock-status">Chưa thi thử</em></div><button onclick="BatDauThiThu('n5')">Tạo đề mới</button></article>
-                </div>
-                <p class="readiness-disclaimer">Điểm sẵn sàng là chỉ báo luyện tập trong app, không phải cam kết kết quả kỳ thi chính thức.</p>
-            </section>
-
-            <section id="man-vocab-levels" class="man-hinh">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow">文字・語彙</span><h2>Chọn cấp độ từ vựng</h2></div><button class="nut-quay-lai" onclick="ChuyenTab('man-study-hub')">QUAY LẠI</button></div>
-                <p>Học cách đọc, nghĩa tiếng Việt và ôn từ chưa nhớ. Tiến độ được lưu riêng cho từng cấp.</p>
-                <div class="study-grid vocab-level-grid">
-                    <button class="study-card" onclick="MoKhoTuVungJLPT('n5')"><span>N5</span><div><h3>N5 · Sơ cấp</h3><p>30 từ khởi đầu · Đời sống, ăn uống, học tập</p></div><b>→</b></button>
-                    <button class="study-card" onclick="MoKhoTuVungJLPT('n4')"><span>N4</span><div><h3>N4 · Sơ cấp mở rộng</h3><p>Từ vựng theo ngữ cảnh và câu ví dụ</p></div><b>→</b></button>
-                    <button class="study-card" onclick="MoKhoTuVungJLPT('n3')"><span>N3</span><div><h3>N3 · Trung cấp</h3><p>Từ vựng và câu mẫu từ kho ôn tập hiện có</p></div><b>→</b></button>
-                    <button class="study-card" onclick="MoKhoTuVungJLPT('n2')"><span>N2</span><div><h3>N2 · Trung cao cấp</h3><p>Học theo chủ đề, ví dụ và cụm từ thường gặp</p></div><b>→</b></button>
-                    <button class="study-card" onclick="MoKhoTuVungJLPT('n1')"><span>N1</span><div><h3>N1 · Cao cấp</h3><p>Từ ghép, cách đọc và nghĩa tiếng Việt</p></div><b>→</b></button>
-                </div>
-            </section>
-
-            <section id="man-n2-vocab" class="man-hinh n2-vocab-screen">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow" id="vocab-level-eyebrow">文字・語彙・N2</span><h2 id="vocab-level-title">Kho từ vựng N2</h2></div><button class="nut-quay-lai" id="vocab-back-button" onclick="ChuyenTab('man-study-hub')">QUAY LẠI</button></div>
-                <article class="vocab-overview">
-                    <div class="vocab-progress-ring" id="n2-vocab-progress-ring"><strong id="n2-vocab-mastered">0</strong><small id="vocab-total-label">/120 đã nhớ</small></div>
-                    <div><small>TỪ VỰNG JLPT</small><h3>Mỗi buổi học 10 từ</h3><p>Cách đọc và nghĩa tiếng Việt; ví dụ và cụm từ khi có trong kho.</p><div class="vocab-progress"><i id="n2-vocab-progress-bar"></i></div></div>
-                </article>
-                <div class="vocab-actions">
-                    <button onclick="Hoc10TuTiepTheo()">▶ Học 10 từ tiếp theo</button>
-                    <button onclick="BatDauKiemTraTuVungN2()">⚡ Kiểm tra nhanh</button>
-                    <button class="secondary" onclick="LocTuVungChuaNho()">↻ Ôn từ chưa nhớ</button>
-                </div>
-                <div class="vocab-controls">
-                    <label><span>Cấp độ</span><select id="vocab-level-select" onchange="MoKhoTuVungJLPT(this.value)"><option value="n5">N5</option><option value="n4">N4</option><option value="n3">N3</option><option value="n2">N2</option><option value="n1">N1</option></select></label>
-                    <label><span>Tìm từ</span><input id="n2-vocab-search" type="search" placeholder="Kanji, kana hoặc nghĩa Việt…" oninput="HienThiKhoTuVungN2()"></label>
-                    <label><span>Chủ đề</span><select id="n2-vocab-topic" onchange="HienThiKhoTuVungN2()"><option value="all">Tất cả chủ đề</option></select></label>
-                    <label><span>Trạng thái</span><select id="n2-vocab-status" onchange="HienThiKhoTuVungN2()"><option value="all">Tất cả</option><option value="new">Chưa nhớ</option><option value="mastered">Đã nhớ</option></select></label>
-                </div>
-                <div class="vocab-list-meta"><span id="n2-vocab-result-count">Đang tải dữ liệu…</span><button onclick="DatLaiBoLocTuVung()">Xóa bộ lọc</button></div>
-                <div id="n2-vocab-list" class="n2-vocab-list"><div class="reading-loading">Đang mở kho 文字・語彙 N2…</div></div>
-            </section>
-
-            <section id="man-n2-vocab-quiz" class="man-hinh n2-vocab-quiz-screen">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow">文字・語彙・10問</span><h2>Kiểm tra nhanh N2</h2></div><button class="nut-quay-lai" onclick="KetThucKiemTraTuVungN2()">THOÁT</button></div>
-                <article class="vocab-quiz-card">
-                    <div class="vocab-quiz-head"><span id="n2-vocab-quiz-type">CÁCH ĐỌC</span><b id="n2-vocab-quiz-count">1/10</b></div>
-                    <div class="vocab-progress"><i id="n2-vocab-quiz-progress"></i></div>
-                    <p id="n2-vocab-quiz-prompt">Chọn đáp án đúng</p>
-                    <h3 id="n2-vocab-quiz-word">改善</h3>
-                    <div id="n2-vocab-quiz-options" class="vocab-quiz-options"></div>
-                    <aside id="n2-vocab-quiz-explanation" class="an-giau"></aside>
-                    <button id="n2-vocab-quiz-next" class="an-giau" onclick="CauTuVungTiepTheo()">CÂU TIẾP THEO →</button>
-                </article>
-            </section>
-
-            <section id="man-writing-test-levels" class="man-hinh">
-                <div class="section-heading"><span class="eyebrow">書き取りテスト</span><h2>Thử thách viết Kanji</h2><p>Nhìn âm Hán Việt, tự viết chữ rồi để hệ thống chấm số nét, thứ tự và hình dáng.</p></div>
-                <article class="writing-test-setup">
-                    <div class="writing-test-level"><span>N5</span><div><small>JLPT N5</small><b>Kanji nền tảng</b><em id="writing-best-score">Kỷ lục: --</em></div></div>
-                    <div class="writing-count-picker"><span>Số câu</span><div><button onclick="ChonSoCauThiViet(5, this)">5</button><button class="active" onclick="ChonSoCauThiViet(10, this)">10</button><button onclick="ChonSoCauThiViet(20, this)">20</button></div></div>
-                    <button class="start-writing-test" onclick="BatDauBaiTestViet('n5')">BẮT ĐẦU THỬ THÁCH →</button>
-                </article>
-                <p class="writing-test-note">Điểm máy là phản hồi luyện tập, không thay thế đánh giá thư pháp của giáo viên.</p>
-            </section>
-
-            <section id="man-writing-results" class="man-hinh">
-                <article class="writing-result-card">
-                    <span class="result-kicker">HOÀN THÀNH</span><div class="result-score"><strong id="writing-final-score">0</strong><small>/100</small></div>
-                    <h2 id="writing-result-title">Khởi đầu tốt!</h2><p id="writing-result-summary">Bạn đã hoàn thành bài thi viết.</p>
-                    <div class="writing-result-stats"><div><b id="writing-correct-count">0/10</b><span>Chữ đạt</span></div><div><b id="writing-xp-earned">+0 XP</b><span>Phần thưởng</span></div></div>
-                    <button onclick="BatDauBaiTestViet('n5')">Thi lại</button><button class="secondary" onclick="MoManThiViet()">Chọn số câu</button>
-                </article>
-            </section>
-
-            <section id="man-reading-levels" class="man-hinh">
-                <div class="section-heading"><span class="eyebrow">読解・DOKKAI</span><h2>Đọc hiểu JLPT</h2><p>Chọn cấp độ. Nội dung chỉ được tải khi bạn mở để app luôn nhẹ.</p></div>
-                <div id="reading-level-list" class="reading-level-list"></div>
-            </section>
-
-            <section id="man-reading-lessons" class="man-hinh">
-                <div class="thanh-dieu-huong"><div><span class="eyebrow">ĐỌC HIỂU</span><h2 id="reading-list-title">JLPT N5</h2></div><button class="nut-quay-lai" onclick="MoCapDoDocHieu()">QUAY LẠI</button></div>
-                <div id="reading-lesson-list" class="reading-lesson-list"></div>
-            </section>
-
-            <section id="man-reading-detail" class="man-hinh reading-detail">
-                <div class="thanh-dieu-huong"><div><span id="reading-detail-level" class="eyebrow">JLPT N5</span><h2 id="reading-detail-title">Bài đọc</h2></div><button class="nut-quay-lai" onclick="DongBaiDoc()">QUAY LẠI</button></div>
-                <div class="reading-toolbar"><button onclick="DocThanhTieng()">🔊 Nghe</button><button id="translation-toggle" onclick="BatTatBanDich()">🇻🇳 Bản dịch</button><span id="reading-time">5 phút</span></div>
-                <article class="passage-card"><div id="reading-passage" class="japanese-passage"></div><div id="reading-translation" class="reading-translation an-giau"></div></article>
-                <div><span class="eyebrow">CÂU HỎI</span><div id="reading-questions" class="reading-questions"></div></div>
-            </section>
-
-            <section id="man-kanji" class="man-hinh">
-    <div class="welcome">Chọn cấp độ để luyện từ vựng Kanji:</div>
-    <div class="danh-sach-nut">
-        <button class="nut-level" onclick="MoChonNgay('n5')">CẤP ĐỘ N5 🚀</button>
-        <button class="nut-level" onclick="MoChonNgay('n4')">CẤP ĐỘ N4 ⚡</button>
-        <button class="nut-level" onclick="MoChonNgay('n3')">CẤP ĐỘ N3 🔥</button>
-        <button class="nut-level" onclick="MoChonNgay('n2')">CẤP ĐỘ N2 👑</button>
-        <button class="nut-level" onclick="MoChonNgay('n1')">CẤP ĐỘ N1 🌌</button>
-    </div>
-</section>
-
-           <section id="man-hinh-chon-ngay" class="man-hinh" style="text-align: center;">
-                <div class="thanh-dieu-huong">
-                    <h2 id="tieu-de-chon-ngay" style="color: #00ffcc; text-shadow: 0 0 10px #00ffcc; margin: 0; font-size: 1.3rem;">CHỌN NGÀY HỌC</h2>
-                    <button class="nut-quay-lai" onclick="ChuyenTab('man-kanji')">QUAY LẠI</button>
-                </div>
-                <div class="welcome" style="margin-top: 15px;">Mỗi ngày cày 10 từ cốt lõi. Chọn ngày học của bạn:</div>
-
-                <div id="vung-chua-nut-ngay" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 500px; max-height: 400px; overflow-y: auto; margin: 20px auto; padding: 10px; border: 1px solid rgba(0,255,204,0.1); border-radius: 8px; background: rgba(0,0,0,0.2);">
-                    </div>
-            </section>
-
-            <section id="man-grammar-levels" class="man-hinh">
-                <div class="welcome">Chọn cấp độ để cày cấu trúc Ngữ Pháp:</div>
-                <div class="danh-sach-nut">
-                    <button class="nut-level" onclick="TaiDuLieuHoc('grammar', 'n5_grammar')">NGỮ PHÁP N5 🚀</button>
-                    <button class="nut-level" onclick="TaiDuLieuHoc('grammar', 'n4_grammar')">NGỮ PHÁP N4 ⚡</button>
-                    <button class="nut-level" onclick="TaiDuLieuHoc('grammar', 'n3_grammar')">NGỮ PHÁP N3 🔥</button>
-                    <button class="nut-level" onclick="TaiDuLieuHoc('grammar', 'n2_grammar')">NGỮ PHÁP N2 👑</button>
-                    <button class="nut-level" onclick="TaiDuLieuHoc('grammar', 'n1_grammar')">NGỮ PHÁP N1 🌌</button>
-                </div>
-            </section>
-
-            <section id="man-test-levels" class="man-hinh">
-                <div class="welcome">⚔️ ĐẤU TRƯỜNG TEST - Chọn cấp độ thử thách:</div>
-                <div class="danh-sach-nut">
-                    <button class="nut-level test-color" onclick="ChonCapDoTest('n5')">BÀI TEST N5 🚀</button>
-                    <button class="nut-level test-color" onclick="ChonCapDoTest('n4')">BÀI TEST N4 ⚡</button>
-                    <button class="nut-level test-color" onclick="ChonCapDoTest('n3')">BÀI TEST N3 🔥</button>
-                    <button class="nut-level test-color" onclick="ChonCapDoTest('n2')">BÀI TEST N2 👑</button>
-                    <button class="nut-level test-color" onclick="ChonCapDoTest('n1')">BÀI TEST N1 🌌</button>
-                </div>
-            </section>
-
-            <section id="man-test-the-loai" class="man-hinh">
-                <div class="thanh-dieu-huong">
-                    <div class="welcome" id="tieu-de-level-test" style="margin:0; font-weight:bold; color:#ff00ff;">TEST LEVEL</div>
-                    <button class="nut-quay-lai" onclick="ChuyenTab('man-test-levels')">QUAY LẠI</button>
-                </div>
-                <div class="welcome" style="margin-top:10px;">Chọn thể loại nội dung bạn muốn quyết chiến:</div>
-                <div class="danh-sach-nut">
-                    <button id="resume-mock-test-button" class="nut-the-loai-test resume-test-button" onclick="TiepTucThiThuDaLuu()" hidden>▶️ Tiếp tục bài đang làm</button>
-                    <button class="nut-the-loai-test" onclick="KichHoatLamDe('han-viet')">🧠 Âm Hán Việt</button>
-                    <button class="nut-the-loai-test" onclick="KichHoatLamDe('kanji')">🎯 Cách đọc Kanji</button>
-                    <button class="nut-the-loai-test" onclick="KichHoatLamDe('tu-vung')">📝 Từ Vựng</button>
-                    <button class="nut-the-loai-test" onclick="KichHoatLamDe('ngu-phap')">📚 Ngữ Pháp</button>
-                    <div id="n1-exam-picker" class="n1-exam-picker" hidden>
-                        <label for="n1-exam-set">Chọn đề N1 · 68 câu / 110 phút · không nghe</label>
-                        <select id="n1-exam-set" onchange="CapNhatNutDeN1()">
-                            <option value="01">N1 Beta 01</option>
-                            <option value="02">N1 Beta 02</option>
-                            <option value="03">N1 Beta 03</option>
-                            <option value="04">N1 Beta 04 · Mới</option>
-                            <option value="05">N1 Beta 05 · Mới</option>
-                        </select>
-                    </div>
-                    <button id="n5-mock-test-button" class="nut-the-loai-test" onclick="BatDauThiThu(capDoTestChon)">🏁 Thi thử tổng hợp</button>
-                </div>
-            </section>
-
-           <section id="man-hoc-chi-tiet" class="man-hinh">
-
-    <div class="thanh-dieu-huong">
-        <h2 id="tieu-de-bai-hoc">Đang tải...</h2>
-
-        <button class="nut-quay-lai"
-                onclick="ThoatHocChiTiet()">
-            QUAY LẠI
+      <nav class="kq-side-nav" aria-label="5 khu vực học tập">
+        <button class="kq-side-btn active" data-area-nav="home" aria-current="page">
+          <span class="kq-nav-glyph" aria-hidden="true">⛩</span>
+          <span>Trang chủ</span>
+          <span class="kq-nav-meta">HOME</span>
         </button>
-    </div>
-
-    <div class="khung-cai-dat-hoc"
-         style="display:flex;
-                flex-wrap:wrap;
-                gap:15px;
-                justify-content:center;
-                align-items:center;
-                margin-bottom:20px;">
-
-        <label class="item-switch">
-            <input type="checkbox"
-                   id="chk-hien-yomi"
-                   checked
-                   onchange="CapNhatCaiDatHoc()">
-
-            <span class="custom-label">
-                Hiển thị Onyomi/Kunyomi
-            </span>
-        </label>
-
-        <label class="item-switch">
-            <input type="checkbox"
-                   id="chk-auto-next"
-                   onchange="CapNhatCaiDatHoc()">
-
-            <span class="custom-label">
-                Tự chuyển bài (thông minh) ⏳
-            </span>
-        </label>
-
-        <button id="btn-mute-flashcard"
-                onclick="ThayDoiTrangThaiMute()"
-                style="background:rgba(255,255,255,0.05);
-                       border:1px solid #00ffcc;
-                       color:#00ffcc;
-                       padding:6px 14px;
-                       border-radius:20px;
-                       cursor:pointer;
-                       font-weight:bold;
-                       display:flex;
-                       align-items:center;
-                       gap:8px;
-                       transition:all 0.3s;
-                       font-size:0.85rem;
-                       height:34px;">
-            🔊 ĐANG BẬT TIẾNG
+        <button class="kq-side-btn" data-area-nav="kanji">
+          <span class="kq-nav-glyph" aria-hidden="true">漢</span>
+          <span>Kanji</span>
+          <span class="kq-nav-meta">6 game</span>
         </button>
-
-        <button id="btn-next-top"
-                onclick="ChuyenBaiTiepTheo()"
-                style="background:#0055ff;
-                       border:none;
-                       color:white;
-                       padding:6px 14px;
-                       border-radius:20px;
-                       cursor:pointer;
-                       font-weight:bold;
-                       font-size:0.85rem;
-                       height:34px;">
-            ➡️ TIẾP THEO
+        <button class="kq-side-btn" data-area-nav="vocabulary">
+          <span class="kq-nav-glyph" aria-hidden="true">語</span>
+          <span>Từ vựng</span>
+          <span class="kq-nav-meta">5 game</span>
         </button>
-
-    </div>
-
-    <div id="vung-chua-the-dong"></div>
-
-    <!-- Giữ lại để JS không lỗi -->
-    <div id="vung-nut-chuyen-trang"
-         style="display:none;">
-        <button class="nut-tiep-theo"
-                onclick="ChuyenBaiTiepTheo()">
-            TIẾP THEO ➡️
+        <button class="kq-side-btn" data-area-nav="grammar">
+          <span class="kq-nav-glyph" aria-hidden="true">文</span>
+          <span>Ngữ pháp</span>
+          <span class="kq-nav-meta">5 game</span>
         </button>
+        <button class="kq-side-btn" data-area-nav="challenge">
+          <span class="kq-nav-glyph" aria-hidden="true">試</span>
+          <span>Thử thách</span>
+          <span class="kq-nav-meta">JLPT</span>
+        </button>
+      </nav>
+
+      <div class="kq-side-player">
+        <div class="kq-side-player-top">
+          <div class="kq-avatar-badge" id="kq-side-avatar" aria-hidden="true">🦊</div>
+          <div class="kq-side-player-info">
+            <div class="kq-side-player-name" id="kq-side-name">Lữ Khách Nhật Ngữ</div>
+            <div class="kq-side-player-lv" id="kq-side-lv">Lv.1 · 0 XP</div>
+          </div>
+        </div>
+        <div class="kq-bar-track" style="height:7px;">
+          <div class="kq-bar-fill amber" id="kq-side-xp-fill" style="transform:scaleX(0.03);"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span class="kq-guest-pill">🟢 Guest Offline</span>
+          <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-side-profile-btn" style="min-height:28px;padding:0 9px;font-size:11.5px;">Hồ sơ</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="kq-workspace">
+      <header class="kq-topbar">
+        <div class="kq-topbar-left">
+          <button class="kq-topbar-mobile-brand" data-area-nav="home" aria-label="KANJI QUEST">
+            <span class="kq-mini-crest" aria-hidden="true">漢</span>
+            <span>KANJI QUEST</span>
+          </button>
+          <div class="kq-topbar-context" id="kq-topbar-context">Trang chủ · Bản đồ hành trình</div>
+        </div>
+
+        <div class="kq-topbar-stats">
+          <span class="kq-stat-pill streak" title="Chuỗi ngày học liên tục">🔥 <span id="kq-top-streak">0</span></span>
+          <span class="kq-stat-pill coin" title="Đồng Koban">🪙 <span id="kq-top-coin">0</span></span>
+          <span class="kq-stat-pill xp" title="Cấp độ & Điểm kinh nghiệm">
+            <strong id="kq-top-level">Lv.1</strong> · <span id="kq-top-xp">0 XP</span>
+          </span>
+          <button class="kq-icon-btn" data-theme-toggle aria-label="Đổi giao diện sáng tối" title="Đổi Washi Daylight / Twilight Indigo">🌙</button>
+        </div>
+      </header>
+
+      <main class="kq-main" id="kq-main">
+        <section id="kq-view-home" class="kq-view active" aria-label="Trang chủ"></section>
+        <section id="kq-view-kanji" class="kq-view" aria-label="Kanji Workshop"></section>
+        <section id="kq-view-vocabulary" class="kq-view" aria-label="Vocabulary World"></section>
+        <section id="kq-view-grammar" class="kq-view" aria-label="Grammar Arena"></section>
+        <section id="kq-view-challenge" class="kq-view" aria-label="Thử thách và Đề thi JLPT">
+          <span hidden>43 câu/10 Mondai/60 phút</span>
+        </section>
+      </main>
     </div>
+  </div>
 
-</section>
+  <!-- MOBILE 5-TAB BOTTOM NAVIGATION -->
+  <nav class="kq-bottom-nav" aria-label="Điều hướng chính trên điện thoại">
+    <button class="kq-bottom-btn active" data-area-nav="home" aria-current="page">
+      <span class="kq-bnav-icon" aria-hidden="true">⛩</span>
+      <span>Trang chủ</span>
+    </button>
+    <button class="kq-bottom-btn" data-area-nav="kanji">
+      <span class="kq-bnav-icon" aria-hidden="true">漢</span>
+      <span>Kanji</span>
+    </button>
+    <button class="kq-bottom-btn" data-area-nav="vocabulary">
+      <span class="kq-bnav-icon" aria-hidden="true">語</span>
+      <span>Từ vựng</span>
+    </button>
+    <button class="kq-bottom-btn" data-area-nav="grammar">
+      <span class="kq-bnav-icon" aria-hidden="true">文</span>
+      <span>Ngữ pháp</span>
+    </button>
+    <button class="kq-bottom-btn" data-area-nav="challenge">
+      <span class="kq-bnav-icon" aria-hidden="true">試</span>
+      <span>Thử thách</span>
+    </button>
+  </nav>
 
-            <section id="man-luyen-viet" class="man-hinh handwriting-screen" aria-label="Luyện viết Kanji">
-                <div class="writing-topbar">
-                    <button class="writing-back" type="button" onclick="DongLuyenViet()">‹ Trở lại</button>
-                    <div>
-                        <small>KANJI WRITING</small>
-                        <h2 id="writing-screen-heading">LUYỆN VIẾT CHỮ <span id="writing-title-kanji">字</span></h2>
-                    </div>
-                    <div class="writing-streak">✍️ <span id="writing-xp-preview">+10 XP</span></div>
-                </div>
+  <!-- ACCESSIBLE MODAL ROOT -->
+  <div class="kq-modal-backdrop" id="kq-modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Hộp thoại">
+    <div class="kq-modal-card" id="kq-modal-card"></div>
+  </div>
 
-                <div id="writing-challenge-panel" class="writing-challenge-panel" hidden>
-                    <div class="challenge-label">🎮 <span id="challenge-progress">CÂU 1 / 10</span></div>
-                    <p>Hãy viết chữ Kanji có âm Hán Việt:</p>
-                    <strong id="challenge-han-viet">NHẤT</strong>
-                    <span id="challenge-meaning">Nghĩa: Một</span>
-                    <div id="challenge-result" class="challenge-result" aria-live="polite"></div>
-                    <button id="challenge-next" type="button" onclick="CauThuThachTiepTheo()" hidden>Chữ tiếp theo →</button>
-                </div>
+  <!-- XP TOAST LAYER -->
+  <div class="kq-toast-root" id="kq-toast-root" aria-live="polite"></div>
 
-                <div class="writing-layout">
-                    <article id="stroke-order-card" class="stroke-order-card">
-                        <div class="writing-section-head">
-                            <div>
-                                <small>書き順・KAKIJUN</small>
-                                <h3>Thứ tự nét</h3>
-                            </div>
-                            <a id="stroke-source-link" href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener noreferrer" aria-label="Mở nguồn KanjiVG">Nguồn ↗</a>
-                        </div>
-                        <div id="stroke-order-viewer" class="stroke-order-viewer" aria-live="polite">
-                            <div class="stroke-loading">Đang tải thứ tự nét…</div>
-                        </div>
-                        <div class="stroke-controls">
-                            <button type="button" onclick="PhatLaiThuTuNet()">▶ Xem lại</button>
-                            <button type="button" onclick="HienNetTiepTheo()">Nét tiếp theo →</button>
-                        </div>
-                        <p id="stroke-status" class="stroke-status">Chạm “Xem lại” để xem cách viết.</p>
-                    </article>
+  <!-- CONTENT ENGINE -->
+  <script src="./src/content/content-registry.js?v=20261209-m2"></script>
+  <script src="./src/content/kanji-adapter.js?v=20261209-m2"></script>
+  <script src="./src/content/vocab-adapter.js?v=20261209-m2"></script>
+  <script src="./src/content/grammar-adapter.js?v=20261209-m2"></script>
+  <script src="./src/content/jlpt-exam-adapter.js?v=20261209-m2"></script>
 
-                    <article class="practice-card">
-                        <div class="writing-section-head">
-                            <div>
-                                <small>なぞり書き・TRACE</small>
-                                <h3 id="practice-heading">Viết theo chữ mẫu</h3>
-                            </div>
-                            <button id="btn-toggle-guide" class="mini-toggle active" type="button" onclick="BatTatChuMau()">👁 Chữ mẫu</button>
-                        </div>
+  <!-- GAME ENGINE -->
+  <script src="./src/engine/question-engine.js?v=20261209-m2"></script>
+  <script src="./src/engine/validation-engine.js?v=20261209-m2"></script>
+  <script src="./src/engine/drag-drop-engine.js?v=20261209-m2"></script>
+  <script src="./src/engine/xp-engine.js?v=20261209-m2"></script>
+  <script src="./src/engine/reward-engine.js?v=20261209-m2"></script>
+  <script src="./src/engine/progress-engine.js?v=20261209-m2"></script>
+  <script src="./src/engine/review-engine.js?v=20261209-m2"></script>
 
-                        <div id="writing-board" class="writing-board">
-                            <div class="practice-grid" aria-hidden="true"></div>
-                            <div id="kanji-watermark" class="kanji-watermark" aria-hidden="true">字</div>
-                            <canvas id="handwriting-canvas" aria-label="Vùng viết chữ Kanji bằng tay"></canvas>
-                        </div>
+  <!-- SERVICES -->
+  <script src="./src/services/storage-service.js?v=20261209-m2"></script>
+  <script src="./src/services/audio-service.js?v=20261209-m2"></script>
 
-                        <div class="opacity-control">
-                            <label for="guide-opacity">Độ mờ chữ mẫu</label>
-                            <input id="guide-opacity" type="range" min="0" max="30" value="16" oninput="DoiDoMoChuMau(this.value)">
-                            <output id="guide-opacity-value">16%</output>
-                        </div>
-
-                        <div class="writing-tools">
-                            <button type="button" onclick="HoanTacNet()">↶ Hoàn tác</button>
-                            <button type="button" onclick="XoaBangViet()">⌫ Xóa hết</button>
-                            <button id="complete-writing-button" class="complete-writing" type="button" onclick="XuLyNutHoanThanhViet()">✓ Hoàn thành</button>
-                        </div>
-                    </article>
-                </div>
-
-                <p class="writing-tip">Mẹo: xem thứ tự nét trước, tô theo chữ mờ một lần rồi ẩn chữ mẫu để tự viết.</p>
-            </section>
-
-            <section id="man-lam-bai-test" class="man-hinh">
-                <div class="thanh-dieu-huong">
-                    <div id="test-tien-do" style="color: #38bdf8; font-weight: bold;">Câu hỏi: 1 / 10</div>
-                    <div class="test-session-actions">
-                        <button id="pause-test-button" class="pause-test-button" onclick="TamDungThiThu()" hidden>⏸ TẠM DỪNG</button>
-                        <button class="nut-quay-lai" onclick="HuyBaiTest()">HỦY TEST</button>
-                    </div>
-                </div>
-
-                <div id="test-race" class="test-race" aria-label="Đồng hồ làm bài" style="--race-progress:0%;--time-progress:360deg">
-                    <div class="timer-face">
-                        <small>THỜI GIAN CÒN LẠI</small>
-                        <time id="race-time" aria-live="polite">05:00</time>
-                        <strong id="race-status">TẬP TRUNG LÀM BÀI</strong>
-                    </div>
-                    <div class="timer-details">
-                        <div class="timer-question-meta"><span>TIẾN ĐỘ</span><b id="race-question-count">1 / 10 CÂU</b></div>
-                        <div class="timer-progress" aria-hidden="true"><i></i></div>
-                        <div id="race-message" class="race-message">Bình tĩnh, đọc kỹ và giữ nhịp làm bài.</div>
-                    </div>
-                </div>
-                
-                <div class="the-cyber-card-test">
-                    <div id="test-cau-hoi-text" class="cau-hoi-text">Câu hỏi hiện ra ở đây?</div>
-                </div>
-
-                <div id="test-danh-sach-dap-an" class="khung-dap-an-doc"></div>
-
-                <div id="vung-nut-chuyen-test" class="an-giau" style="margin-top: 20px;">
-                    <button class="nut-tiep-theo" id="nut-kich-cau-tiep" onclick="CauTestTiepTheo()"> TIẾP THEO ➡️</button>
-                </div>
-            </section>
-
-        </main>
-
-        <nav class="app-navigation">
-            <button class="nav-item active" id="btn-nav-home" onclick="ChuyenTab('man-home')">
-                <span class="nav-icon">🏠</span>
-                <span class="nav-text">Trang Chủ</span>
-            </button>
-            <button class="nav-item" id="btn-nav-study" onclick="ChuyenTab('man-study-hub')">
-                <span class="nav-icon">🎓</span>
-                <span class="nav-text">Học tập</span>
-            </button>
-            <button class="nav-item" id="btn-nav-reading" onclick="MoCapDoDocHieu()">
-                <span class="nav-icon">📖</span>
-                <span class="nav-text">Đọc hiểu</span>
-            </button>
-            <button class="nav-item" id="btn-nav-test" onclick="ChuyenTab('man-test-levels')">
-                <span class="nav-icon">⚔️</span>
-                <span class="nav-text">Kiểm Tra</span>
-            </button>
-        </nav>
-    </div>
-
-    <script src="./script.js?v=20261127-jlpt-mocks-v1"></script>
+  <!-- UI 5-AREA VIEWS & ROUTER -->
+  <script src="./src/ui/home-view.js?v=20261209-m2"></script>
+  <script src="./src/ui/kanji-view.js?v=20261209-m2"></script>
+  <script src="./src/ui/vocab-view.js?v=20261209-m2"></script>
+  <script src="./src/ui/grammar-view.js?v=20261209-m2"></script>
+  <script src="./src/ui/challenge-view.js?v=20261209-m2"></script>
+  <script src="./src/ui/app.js?v=20261209-m2"></script>
 </body>
 </html>

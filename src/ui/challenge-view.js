@@ -1,0 +1,432 @@
+/**
+ * KANJI QUEST — Area 5: CHALLENGE View Controller
+ * - Authentic JLPT N5–N1 Mock Exams (preserves 100% original structure, quotas, timers, intact passages)
+ * - Integrated Reading (Dokkai) Missions with fixed <rt>-stripped TTS & translation toggle
+ * - Weakness Analytics & Unified SRS Mistake Bank summary
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.KanjiQuest = root.KanjiQuest || {};
+  root.KanjiQuest.ChallengeView = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window, function () {
+  'use strict';
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function sanitizeExamHtml(html) {
+    return String(html || '').replace(/<(?!\/?(?:u|ruby|rt|rp|strong|br|b|em|span|p)\b)[^>]+>/gi, '');
+  }
+
+  function formatSeconds(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function createChallengeView(ctx) {
+    const {
+      jlptAdapter,
+      storage,
+      reviewEngine,
+      audioService,
+      awardValidSessionXp,
+      showToast,
+      navigateTo
+    } = ctx;
+
+    let currentLevel = 'N5';
+    let selectedSetId = '01';
+    let activeExam = null; // { code, level, minutes, remainingSec, questions, index, answers: {}, finished: false, timerId }
+    let activeReading = null; // { passage, showTranslation, answers: {} }
+    let currentContainer = null;
+
+    function stopExamTimer() {
+      if (activeExam && activeExam.timerId) {
+        clearInterval(activeExam.timerId);
+        activeExam.timerId = null;
+      }
+    }
+
+    async function startExam(level, setId) {
+      stopExamTimer();
+      activeReading = null;
+      const exam = await jlptAdapter.loadExam(level, setId);
+      activeExam = {
+        ...exam,
+        remainingSec: exam.minutes * 60,
+        index: 0,
+        answers: {},
+        finished: false,
+        sessionKey: `jlpt:${exam.code}:${Date.now()}`,
+        timerId: null
+      };
+      activeExam.timerId = setInterval(() => {
+        if (!activeExam || activeExam.finished) return;
+        activeExam.remainingSec--;
+        const tEl = document.getElementById('kq-exam-timer');
+        if (tEl) tEl.textContent = formatSeconds(activeExam.remainingSec);
+        if (activeExam.remainingSec <= 0) {
+          finishExam();
+        }
+      }, 1000);
+      render(currentContainer, level);
+    }
+
+    function finishExam() {
+      if (!activeExam || activeExam.finished) return;
+      stopExamTimer();
+      activeExam.finished = true;
+      let correct = 0;
+      activeExam.questions.forEach((q, idx) => {
+        if (activeExam.answers[idx] === q.answerIndex) correct++;
+      });
+      const acc = activeExam.questions.length ? correct / activeExam.questions.length : 0;
+      if (correct > 0) {
+        const res = awardValidSessionXp({
+          actionType: 'jlpt_mock_complete',
+          accuracy: acc,
+          sessionKey: activeExam.sessionKey,
+          questionsCompleted: activeExam.questions.length,
+          level: activeExam.level,
+          area: 'challenge',
+          title: `Hoàn thành đề ${activeExam.code}`
+        });
+        if (res.grantedXp > 0) showToast(`Nộp bài ${activeExam.code}: ${correct}/${activeExam.questions.length} · +${res.grantedXp} XP`);
+      }
+      render(currentContainer, currentLevel);
+    }
+
+    function renderActiveExam() {
+      if (!activeExam) return '';
+      if (activeExam.finished) {
+        let correct = 0;
+        const bySkill = { kanji: [0, 0], vocab: [0, 0], grammar: [0, 0], reading: [0, 0] };
+        activeExam.questions.forEach((q, idx) => {
+          const ok = activeExam.answers[idx] === q.answerIndex;
+          if (ok) correct++;
+          if (bySkill[q.skill]) {
+            bySkill[q.skill][1]++;
+            if (ok) bySkill[q.skill][0]++;
+          }
+        });
+        const reviewHtml = activeExam.questions.slice(0, 20).map((q, idx) => {
+          const chosen = activeExam.answers[idx];
+          const ok = chosen === q.answerIndex;
+          return `
+            <details style="padding:10px;border:1px solid var(--border-subtle);border-radius:10px;margin-bottom:8px;background:var(--bg-surface-soft);">
+              <summary style="cursor:pointer;font-weight:700;font-size:13px;">
+                Câu ${q.number} (${esc(q.section)}) — ${ok ? '✅ Đúng' : '❌ Sai'}
+              </summary>
+              <div style="margin-top:8px;font-size:13px;">
+                <div style="font-family:var(--font-ja);margin-bottom:4px;">${sanitizeExamHtml(q.questionHtml)}</div>
+                <div><strong>Đáp án đúng:</strong> ${esc(q.options[q.answerIndex])}</div>
+                ${q.explanationVi ? `<div style="margin-top:4px;color:var(--ink-secondary);">${esc(q.explanationVi)}</div>` : ''}
+              </div>
+            </details>
+          `;
+        }).join('');
+
+        return `
+          <section class="kq-runner-panel" aria-label="Kết quả đề thi JLPT">
+            <div class="kq-section-head">
+              <div>
+                <span class="kq-badge jade">ĐÃ NỘP BÀI · ${esc(activeExam.code)}</span>
+                <h2 class="kq-section-title" style="margin-top:6px;">Kết quả: ${correct}/${activeExam.questions.length} câu đúng (${Math.round((correct / activeExam.questions.length) * 100)}%)</h2>
+              </div>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-exam-exit">Đóng kết quả</button>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              ${Object.entries(bySkill).filter(([, v]) => v[1] > 0).map(([k, v]) => `
+                <span class="kq-badge indigo">${k.toUpperCase()}: ${v[0]}/${v[1]}</span>
+              `).join('')}
+            </div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Xem lời giải chi tiết (hiển thị 20 câu đầu):</div>
+            ${reviewHtml}
+          </section>
+        `;
+      }
+
+      const q = activeExam.questions[activeExam.index];
+      const chosenIdx = activeExam.answers[activeExam.index];
+      const answeredCount = Object.keys(activeExam.answers).length;
+
+      return `
+        <section class="kq-runner-panel" aria-label="Đang làm đề thi JLPT">
+          <div class="kq-section-head" style="margin-bottom:10px;">
+            <div>
+              <span class="kq-badge indigo">${esc(activeExam.code)} · ${esc(q.section)}</span>
+              <h2 class="kq-section-title" style="margin-top:6px;">Câu ${q.number} / ${activeExam.questions.length}</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="kq-badge vermilion">⏱ <span id="kq-exam-timer">${formatSeconds(activeExam.remainingSec)}</span></span>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-exam-exit">Thoát</button>
+            </div>
+          </div>
+          ${q.instruction ? `<div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:8px;font-family:var(--font-ja);">${esc(q.instruction)}</div>` : ''}
+          ${q.passageHtml ? `<div class="kq-passage-box">${sanitizeExamHtml(q.passageHtml)}</div>` : ''}
+          <div style="font-family:var(--font-ja);font-size:16.5px;font-weight:700;line-height:1.75;">${sanitizeExamHtml(q.questionHtml)}</div>
+          <div class="kq-option-list">
+            ${q.options.map((opt, oIdx) => `
+              <button class="kq-option-btn ${chosenIdx === oIdx ? 'selected' : ''}" data-exam-opt="${oIdx}">
+                ${oIdx + 1}. ${esc(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+            <span style="font-size:12.5px;color:var(--ink-muted);font-weight:700;">Đã chọn ${answeredCount}/${activeExam.questions.length} câu · Lời giải chỉ mở sau khi nộp bài</span>
+            <div style="display:flex;gap:8px;">
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-exam-prev" ${activeExam.index === 0 ? 'disabled' : ''}>← Trước</button>
+              ${activeExam.index + 1 < activeExam.questions.length
+                ? `<button class="kq-btn kq-btn-primary kq-btn-sm" id="kq-exam-next">Tiếp theo →</button>`
+                : ''
+              }
+              <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-exam-submit">Nộp bài ✓</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderActiveReading() {
+      if (!activeReading) return '';
+      const p = activeReading.passage;
+      return `
+        <section class="kq-runner-panel" aria-label="Bài đọc hiểu Dokkai">
+          <div class="kq-section-head">
+            <div>
+              <span class="kq-badge jade">ĐỌC HIỂU ${p.level} · ${esc(p.type)}</span>
+              <h2 class="kq-section-title" style="margin-top:6px;">${esc(p.title)}</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-tts">🔊 Nghe bài đọc (đã sửa lỗi Furigana)</button>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-trans">${activeReading.showTranslation ? 'Ẩn bản dịch' : 'Xem bản dịch'}</button>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-close">Đóng</button>
+            </div>
+          </div>
+          <div class="kq-passage-box">${sanitizeExamHtml(p.passageHtml)}</div>
+          ${activeReading.showTranslation ? `<div class="kq-card-soft" style="margin-bottom:14px;font-size:13.5px;"><strong>Bản dịch tiếng Việt:</strong><br/>${esc(p.translationVi)}</div>` : ''}
+          ${p.questions.map((q, qIdx) => {
+            const picked = activeReading.answers[qIdx];
+            const hasPicked = picked !== undefined;
+            return `
+              <div class="kq-card-soft" style="margin-top:10px;">
+                <div style="font-family:var(--font-ja);font-weight:800;margin-bottom:8px;">Câu ${qIdx + 1}: ${esc(q.question)}</div>
+                <div class="kq-option-list">
+                  ${(q.options || []).map((opt, oIdx) => {
+                    let cls = '';
+                    if (hasPicked) {
+                      if (oIdx === q.answer) cls = 'correct';
+                      else if (oIdx === picked) cls = 'wrong';
+                    }
+                    return `<button class="kq-option-btn ${cls}" data-read-q="${qIdx}" data-read-opt="${oIdx}">${oIdx + 1}. ${esc(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${hasPicked && q.explanation ? `<div class="kq-feedback ${picked === q.answer ? 'correct' : 'wrong'}">${esc(q.explanation)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    async function render(container, level) {
+      if (!container) return;
+      currentContainer = container;
+      if (level) {
+        const nextLvl = String(level).toUpperCase();
+        if (nextLvl !== currentLevel) {
+          currentLevel = nextLvl;
+          const bp = jlptAdapter.JLPT_BLUEPRINTS[currentLevel];
+          selectedSetId = bp?.sets?.[0]?.id || 'standard';
+        }
+      }
+
+      const bp = jlptAdapter.JLPT_BLUEPRINTS[currentLevel];
+      const readings = await jlptAdapter.getReadingByLevel(currentLevel);
+      const snap = storage.getMergedSnapshot();
+      const weakness = reviewEngine.analyzeWeaknesses(snap);
+      const paused = snap.pausedExams[currentLevel.toLowerCase()];
+      const completedReadings = new Set(snap.readingCompletedByLevel[currentLevel.toLowerCase()] || []);
+
+      const levelTabs = ['N5', 'N4', 'N3', 'N2', 'N1'].map(lvl => `
+        <button class="kq-level-tab ${lvl === currentLevel ? 'active' : ''}" data-chal-lvl="${lvl}">${lvl}</button>
+      `).join('');
+
+      const setSelectHtml = bp.sets.length > 1
+        ? `<select class="kq-select" id="kq-exam-set-select" style="max-width:300px;background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);">
+             ${bp.sets.map(s => `<option value="${esc(s.id)}" style="color:#1C2434;" ${s.id === selectedSetId ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+           </select>`
+        : '';
+
+      const weaknessBarsHtml = weakness.skills.map(sk => {
+        const pct = sk.accuracyPct !== null ? sk.accuracyPct : 0;
+        return `
+          <div>
+            <div class="kq-weak-row-head">
+              <span>${esc(sk.label)}</span>
+              <span>${sk.accuracyPct !== null ? `${sk.accuracyPct}% (${sk.correct}/${sk.total})` : 'Chưa có dữ liệu'}</span>
+            </div>
+            <div class="kq-bar-track">
+              <div class="kq-bar-fill ${pct < 60 && sk.total > 0 ? 'amber' : ''}" style="transform: scaleX(${pct / 100});"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const readingListHtml = readings.slice(0, 12).map((r, idx) => {
+        const done = completedReadings.has(r.legacyKey);
+        return `
+          <button class="kq-reading-item" data-open-reading="${idx}">
+            <div style="min-width:0;">
+              <div style="font-size:13.5px;font-weight:800;">${String(idx + 1).padStart(2, '0')}. ${esc(r.title)}</div>
+              <div style="font-size:12px;color:var(--ink-muted);">${esc(r.type)} · ${r.questions.length} câu · ~${r.minutes} phút</div>
+            </div>
+            <span class="kq-badge ${done ? 'jade' : 'indigo'}">${done ? '✓ Xong' : 'Đọc →'}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="kq-area-header">
+          <div class="kq-area-title-wrap">
+            <span class="kq-area-eyebrow">CHALLENGE ARENA · 試験・挑戦</span>
+            <h1 class="kq-area-title">Thử thách & Đề thi JLPT ${currentLevel}</h1>
+          </div>
+          <div class="kq-level-tabs" role="tablist" aria-label="Chọn cấp độ JLPT">${levelTabs}</div>
+        </div>
+
+        ${paused ? `
+          <div class="kq-card" style="margin-bottom:16px;border-color:var(--brand-amber);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <span class="kq-badge amber">⏸ PHÁT HIỆN BÀI THI ĐANG TẠM DỪNG TỪ LOCALSTORAGE</span>
+              <div style="font-weight:800;margin-top:4px;">${esc(paused.examCode || currentLevel)} · Câu ${(paused.index || 0) + 1}/${paused.questions?.length || bp.questionCount}</div>
+            </div>
+            <span class="kq-badge indigo">Đã bảo toàn nguyên trạng</span>
+          </div>
+        ` : ''}
+
+        ${renderActiveExam()}
+        ${renderActiveReading()}
+
+        <div class="kq-challenge-grid">
+          <section class="kq-exam-hero" aria-label="Đề thi thử JLPT chuẩn">
+            <span class="kq-badge amber" style="width:fit-content;background:rgba(245,180,66,0.22);color:#FFD075;">BẢO TOÀN 100% CẤU TRÚC JLPT GỐC</span>
+            <h2 style="margin:0;font-size:21px;font-weight:900;">${esc(bp.title)}</h2>
+            <div class="kq-exam-meta-row">
+              <span class="kq-exam-meta-pill">📝 ${esc(bp.badge)}</span>
+              <span class="kq-exam-meta-pill">📑 Giữ nguyên cụm bài đọc</span>
+              <span class="kq-exam-meta-pill">🔇 Chưa gồm 聴解 (Nghe)</span>
+            </div>
+            ${setSelectHtml}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+              <button class="kq-btn kq-btn-vermilion" id="kq-start-jlpt-btn">🏁 Bắt đầu thi thử JLPT ${currentLevel}</button>
+            </div>
+          </section>
+
+          <section class="kq-card" aria-label="Phân tích điểm yếu">
+            <div class="kq-section-head" style="margin-bottom:6px;">
+              <div>
+                <h2 class="kq-section-title">📊 Phân tích điểm yếu</h2>
+                <p class="kq-section-sub">Tổng hợp SRS & kết quả thi</p>
+              </div>
+              <span class="kq-badge vermilion">${weakness.totalDueCount} sổ sai</span>
+            </div>
+            <div class="kq-weakness-list">${weaknessBarsHtml}</div>
+            <button class="kq-btn kq-btn-soft kq-btn-sm" style="margin-top:14px;width:100%;" id="kq-weak-jump">
+              ${esc(weakness.suggestion.ctaLabel)}
+            </button>
+          </section>
+        </div>
+
+        <section class="kq-card" aria-label="Luyện Đọc hiểu tích hợp">
+          <div class="kq-section-head">
+            <div>
+              <h2 class="kq-section-title">📖 Luyện Đọc hiểu (Dokkai ${currentLevel} — ${readings.length} bài)</h2>
+              <p class="kq-section-sub">Tích hợp trực tiếp trong Challenge & Bản đồ vùng (không tách menu chính rời rạc)</p>
+            </div>
+            <span class="kq-badge jade">${completedReadings.size}/${readings.length} hoàn thành</span>
+          </div>
+          <div class="kq-reading-grid">${readingListHtml}</div>
+        </section>
+      `;
+
+      container.querySelectorAll('[data-chal-lvl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopExamTimer();
+          activeExam = null;
+          activeReading = null;
+          render(container, btn.getAttribute('data-chal-lvl'));
+        });
+      });
+
+      const setSel = container.querySelector('#kq-exam-set-select');
+      if (setSel) setSel.addEventListener('change', e => { selectedSetId = e.target.value; });
+
+      const startBtn = container.querySelector('#kq-start-jlpt-btn');
+      if (startBtn) startBtn.addEventListener('click', () => startExam(currentLevel, selectedSetId));
+
+      const weakJump = container.querySelector('#kq-weak-jump');
+      if (weakJump) weakJump.addEventListener('click', () => navigateTo(weakness.suggestion.area, { level: currentLevel }));
+
+      container.querySelectorAll('[data-open-reading]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-open-reading'));
+          activeExam = null;
+          stopExamTimer();
+          activeReading = { passage: readings[idx], showTranslation: false, answers: {} };
+          render(container, currentLevel);
+        });
+      });
+
+      // Bind Active Exam events
+      if (activeExam) {
+        const exitBtn = container.querySelector('#kq-exam-exit');
+        if (exitBtn) exitBtn.addEventListener('click', () => { stopExamTimer(); activeExam = null; render(container, currentLevel); });
+        const prevBtn = container.querySelector('#kq-exam-prev');
+        if (prevBtn) prevBtn.addEventListener('click', () => { activeExam.index = Math.max(0, activeExam.index - 1); render(container, currentLevel); });
+        const nextBtn = container.querySelector('#kq-exam-next');
+        if (nextBtn) nextBtn.addEventListener('click', () => { activeExam.index = Math.min(activeExam.questions.length - 1, activeExam.index + 1); render(container, currentLevel); });
+        const subBtn = container.querySelector('#kq-exam-submit');
+        if (subBtn) subBtn.addEventListener('click', finishExam);
+        container.querySelectorAll('[data-exam-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeExam.answers[activeExam.index] = Number(btn.getAttribute('data-exam-opt'));
+            render(container, currentLevel);
+          });
+        });
+      }
+
+      // Bind Active Reading events
+      if (activeReading) {
+        const closeR = container.querySelector('#kq-read-close');
+        if (closeR) closeR.addEventListener('click', () => { audioService.stop(); activeReading = null; render(container, currentLevel); });
+        const transR = container.querySelector('#kq-read-trans');
+        if (transR) transR.addEventListener('click', () => { activeReading.showTranslation = !activeReading.showTranslation; render(container, currentLevel); });
+        const ttsR = container.querySelector('#kq-read-tts');
+        if (ttsR) ttsR.addEventListener('click', () => audioService.speakJapanese(activeReading.passage.passagePlainForTts));
+        container.querySelectorAll('[data-read-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.getAttribute('data-read-q'));
+            const oi = Number(btn.getAttribute('data-read-opt'));
+            activeReading.answers[qi] = oi;
+            render(container, currentLevel);
+          });
+        });
+      }
+    }
+
+    return { render, stopExamTimer };
+  }
+
+  return { createChallengeView };
+});
