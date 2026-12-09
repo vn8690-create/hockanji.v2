@@ -125,7 +125,20 @@
         extraReadingCompleted: [],
         srsItems: {},
         lastActivity: null,
-        muted: false
+        muted: false,
+        combinationStats: {
+          sessionsCompleted: 0,
+          totalSolved: 0,
+          totalRounds: 0,
+          bestAccuracyPct: 0,
+          bestCombo: 0,
+          highDifficultyClearCount: 0,
+          masteredIds: [],
+          byLevel: {},
+          recentHistory: []
+        },
+        pausedCombination: null,
+        dailyTargetCounts: { date: '', counts: {} }
       };
       const saved = safeJsonParse(store.getItem(KQ_STATE_KEY), null);
       if (!saved || typeof saved !== 'object') return defaults;
@@ -133,7 +146,9 @@
         ...defaults,
         ...saved,
         dailyOverlay: { ...defaults.dailyOverlay, ...(saved.dailyOverlay || {}) },
-        extraVocabMastered: { ...defaults.extraVocabMastered, ...(saved.extraVocabMastered || {}) }
+        extraVocabMastered: { ...defaults.extraVocabMastered, ...(saved.extraVocabMastered || {}) },
+        combinationStats: { ...defaults.combinationStats, ...(saved.combinationStats || {}) },
+        dailyTargetCounts: { ...defaults.dailyTargetCounts, ...(saved.dailyTargetCounts || {}) }
       };
     }
 
@@ -216,7 +231,10 @@
         srsItems: kq.srsItems || {},
         claimedSessionKeys: kq.claimedSessionKeys || [],
         lastActivity: kq.lastActivity,
-        muted: Boolean(kq.muted)
+        muted: Boolean(kq.muted),
+        combinationStats: kq.combinationStats,
+        pausedCombination: kq.pausedCombination,
+        dailyTargetCounts: kq.dailyTargetCounts
       };
     }
 

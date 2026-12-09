@@ -18,7 +18,9 @@
     { id: 'ach-vocab-20', name: 'Kho Báu Từ Vựng', desc: 'Đánh dấu thuộc 20 từ vựng', icon: '📜', coinReward: 35, check: s => s.vocabMasteredCount >= 20 },
     { id: 'ach-reading-5', name: 'Độc Giả Nhật Ngữ', desc: 'Hoàn thành 5 bài đọc hiểu', icon: '📖', coinReward: 40, check: s => s.readingCompletedCount >= 5 },
     { id: 'ach-writing-10', name: 'Bút Lông Tinh Xảo', desc: 'Hoàn thành luyện viết 10 chữ Kanji', icon: '✍️', coinReward: 40, check: s => s.writtenKanjiCount >= 10 },
-    { id: 'ach-jlpt-challenger', name: 'Chiến Binh JLPT', desc: 'Hoàn thành ít nhất 1 đề thi thử JLPT', icon: '⚔️', coinReward: 60, check: s => s.jlptAttempts >= 1 }
+    { id: 'ach-jlpt-challenger', name: 'Chiến Binh JLPT', desc: 'Hoàn thành ít nhất 1 đề thi thử JLPT', icon: '⚔️', coinReward: 60, check: s => s.jlptAttempts >= 1 },
+    { id: 'ach-comb-first', name: 'Thợ Ghép Chữ', desc: 'Ghép đúng 5 từ Kanji trong Kanji Combination', icon: '🧩', coinReward: 25, check: s => (s.combinationStats?.totalSolved || 0) >= 5 },
+    { id: 'ach-comb-master', name: 'Bậc Thầy Hợp Tự', desc: 'Đạt ≥90% ở mức Thử thách hoặc Cao thủ', icon: '🏅', coinReward: 50, check: s => (s.combinationStats?.highDifficultyClearCount || 0) >= 1 }
   ]);
 
   function getDateKey(date = new Date()) {
