@@ -269,7 +269,7 @@
     "kanji": "圧",
     "meaning": "Áp (Áp lực, áp bức)",
     "onyomi": "アツ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "圧力 (Áp lực), 圧倒的 (Mang tính áp đảo)"
   },
   {
@@ -290,28 +290,28 @@
     "kanji": "依",
     "meaning": "Y (Ỷ lại, phụ thuộc, dựa vào)",
     "onyomi": "イ, エ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "依存 (Phụ thuộc), 依頼 (Nhờ vả, yêu cầu)"
   },
   {
     "kanji": "威",
     "meaning": "Uy (Uy quyền, uy hiếp)",
     "onyomi": "イ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "権威 (Quyền uy), 威張る (Khoe khoang, hợm hĩnh)"
   },
   {
     "kanji": "域",
     "meaning": "Vực (Khu vực, lĩnh vực)",
     "onyomi": "イキ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "地域 (Chiến khu, vùng miền), 領域 (Lĩnh vực)"
   },
   {
     "kanji": "維",
     "meaning": "Duy (Duy trì, dây buộc)",
     "onyomi": "イ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "維持 (Duy trì), 繊維 (Sợi vải, chất xơ)"
   },
   {
@@ -374,14 +374,14 @@
     "kanji": "欧",
     "meaning": "Âu (Châu Âu)",
     "onyomi": "オウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "欧米 (Âu Mỹ), 欧州 (Châu Âu)"
   },
   {
     "kanji": "佳",
     "meaning": "Giai (Giai nhân, tốt đẹp, xuất sắc)",
     "onyomi": "カ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "佳作 (Tác phẩm xuất sắc), 佳人 (Giai nhân)"
   },
   {
@@ -395,14 +395,14 @@
     "kanji": "拡",
     "meaning": "Khuếch (Khuếch đại, mở rộng)",
     "onyomi": "カク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "拡大 (Phóng to, mở rộng), 拡張 (Mở rộng quy mô)"
   },
   {
     "kanji": "核",
     "meaning": "Hạch (Hạt nhân, cốt lõi)",
     "onyomi": "カク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "核兵器 (Vũ khí hạt nhân), 核心 (Cốt lõi)"
   },
   {
@@ -437,21 +437,21 @@
     "kanji": "勘",
     "meaning": "Khám (Trực giác, linh cảm, xem xét)",
     "onyomi": "カン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "勘違い (Nhầm lẫn), 勘定 (Thanh toán hóa đơn)"
   },
   {
     "kanji": "環",
     "meaning": "Hoàn (Môi trường, tuần hoàn, vòng tròn)",
     "onyomi": "カン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "環境 (Môi trường), 循環 (Tuần hoàn)"
   },
   {
     "kanji": "監",
     "meaning": "Giám (Giám sát, giám đốc)",
     "onyomi": "カン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "監督 (Đạo diễn, giám sát), 監査 (Kiểm toán)"
   },
   {
@@ -472,7 +472,7 @@
     "kanji": "奇",
     "meaning": "Kì (Kì lạ, kì quặc, số lẻ)",
     "onyomi": "キ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "奇数 (Số lẻ), 奇妙 (Kì diệu, kì lạ)"
   },
   {
@@ -493,7 +493,7 @@
     "kanji": "儀",
     "meaning": "Nghi (Nghi thức, lễ nghi)",
     "onyomi": "ギ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "儀式 (Nghi thức), 礼儀 (Lễ nghi)"
   },
   {
@@ -514,7 +514,7 @@
     "kanji": "却",
     "meaning": "Khước (Khước từ, trả lại, ngược lại)",
     "onyomi": "キャク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "返却 (Trả lại), 拒却 (Từ chối)"
   },
   {
@@ -542,14 +542,14 @@
     "kanji": "巨",
     "meaning": "Cự (To lớn, khổng lồ)",
     "onyomi": "キョ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "巨大 (Khổng lồ), 巨額 (Khoản tiền lớn)"
   },
   {
     "kanji": "拠",
     "meaning": "Cứ (Căn cứ, chứng cứ)",
     "onyomi": "キョ, コ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "根拠 (Căn cứ), 拠点 (Cứ điểm)"
   },
   {
@@ -563,7 +563,7 @@
     "kanji": "虚",
     "meaning": "Hư (Hư không, trống rỗng, giả dối)",
     "onyomi": "キョ, コ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "虚偽 (Giả dối), 虚しい (Trống rỗng, vô vị)"
   },
   {
@@ -584,7 +584,7 @@
     "kanji": "郷",
     "meaning": "Hương (Quê hương, hương thôn)",
     "onyomi": "キョウ, ゴウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "故郷 (Quê hương), 郷土 (Cố hương, đất đai quê nhà)"
   },
   {
@@ -605,14 +605,14 @@
     "kanji": "緊",
     "meaning": "Khẩn (Khẩn cấp, căng thẳng)",
     "onyomi": "キン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "緊急 (Khẩn cấp), 緊張 (Căng thẳng)"
   },
   {
     "kanji": "偶",
     "meaning": "Ngẫu (Ngẫu nhiên, vợ chồng)",
     "onyomi": "グウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "偶然 (Ngẫu nhiên), 配偶者 (Bạn đời)"
   },
   {
@@ -626,14 +626,14 @@
     "kanji": "刑",
     "meaning": "Hình (Hình phạt, hình sự, hình tù)",
     "onyomi": "ケイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "刑事 (Hình sự), 刑罰 (Hình phạt)"
   },
   {
     "kanji": "啓",
     "meaning": "Khải (Khải huyền, mở mang, làm sáng tỏ)",
     "onyomi": "ケイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "啓発 (Sự soi sáng, mở mang tâm trí), 啓蒙 (Khai sáng)"
   },
   {
@@ -674,7 +674,7 @@
   {
     "kanji": "桁",
     "meaning": "Hành (Dầm nhà, chữ số đơn vị hàng thập phân)",
-    "onyomi": "None",
+    "onyomi": "",
     "kunyomi": "けた",
     "example": "桁違い (Sự khác biệt hoàn toàn), 桁 (Chữ số)"
   },
@@ -731,7 +731,7 @@
     "kanji": "梗",
     "meaning": "Ngạnh (Tắc nghẽn, nhồi máu cơ tim)",
     "onyomi": "コウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "心筋梗塞 (Nhồi máu cơ tim), 脳梗塞 (Đột quỵ não)"
   },
   {
@@ -759,14 +759,14 @@
     "kanji": "克",
     "meaning": "Khắc (Khắc phục, chiến thắng bản thân)",
     "onyomi": "コク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "克服 (Khắc phục), 克明 (Chi tiết, rõ ràng cụ thể)"
   },
   {
     "kanji": "墾",
     "meaning": "Khẩn (Khai khẩn đất hoang)",
     "onyomi": "コン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "開墾 (Khai khẩn), 開墾地 (Vùng đất mới khai khẩn)"
   },
   {
@@ -780,7 +780,7 @@
     "kanji": "暫",
     "meaning": "Tạm (Tạm thời, một lát)",
     "onyomi": "ザン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "暫定 (Tạm định), 暫く (Một lát, đã lâu không gặp)"
   },
   {
@@ -815,7 +815,7 @@
     "kanji": "銃",
     "meaning": "Súng (Khẩu súng)",
     "onyomi": "ジュウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "銃撃 (Bắn súng), 銃弾 (Viên đạn súng)"
   },
   {
@@ -829,21 +829,21 @@
     "kanji": "塾",
     "meaning": "Thục (Lớp học thêm, tư thục)",
     "onyomi": "ジュク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "学習塾 (Lớp học thêm), 塾生 (Học sinh học thêm)"
   },
   {
     "kanji": "署",
     "meaning": "Thự (Cục, đồn cảnh sát, ký tên)",
     "onyomi": "ショ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "警察署 (Đồn cảnh sát), 署名 (Ký tên)"
   },
   {
     "kanji": "諸",
     "meaning": "Chư (Các, chư vị, nhiều thứ)",
     "onyomi": "ショ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "諸外国 (Các nước ngoài), 諸島 (Quần đảo)"
   },
   {
@@ -892,7 +892,7 @@
     "kanji": "爆",
     "meaning": "Bộc (Bộc phát, nổ tung)",
     "onyomi": "バク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "爆発 (Nổ tung), 爆弾 (Quả bom)"
   },
   {
@@ -906,21 +906,21 @@
     "kanji": "脈",
     "meaning": "Mạch (Huyết mạch, mạch đập, mạch lạc)",
     "onyomi": "ミャク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "脈拍 (Mạch đập), 人脈 (Mối quan hệ nhân mạch)"
   },
   {
     "kanji": "密",
     "meaning": "Mật (Bí mật, mật độ dày đặc)",
     "onyomi": "ミツ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "秘密 (Bí mật), 密度 (Mật độ)"
   },
   {
     "kanji": "融",
     "meaning": "Dung (Dung hợp, tan chảy, tài chính tín dụng)",
     "onyomi": "ユウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "金融 (Tài chính), 融合 (Dung hợp)"
   },
   {
