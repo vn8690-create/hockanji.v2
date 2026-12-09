@@ -31,7 +31,7 @@
     "kanji": "警",
     "meaning": "Cảnh (Cảnh báo)",
     "onyomi": "ケイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "警告 (Cảnh báo), 警報 (Còi báo động)"
   },
   {
@@ -52,14 +52,14 @@
     "kanji": "律",
     "meaning": "Luật (Kỷ luật)",
     "onyomi": "リツ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "規律 (Kỷ luật), 法律 (Pháp luật)"
   },
   {
     "kanji": "規",
     "meaning": "Quy (Quy định)",
     "onyomi": "キ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "規則 (Quy tắc), 規定 (Quy định)"
   },
   {
@@ -94,7 +94,7 @@
     "kanji": "械",
     "meaning": "Giới (Cơ giới)",
     "onyomi": "カイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "機械化 (Cơ giới hóa), 器械 (Dụng cụ)"
   },
   {
@@ -178,7 +178,7 @@
     "kanji": "制",
     "meaning": "Chế (Kiểm soát)",
     "onyomi": "セイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "制御 (Điều khiển), 制限 (Giới hạn)"
   },
   {
@@ -220,14 +220,14 @@
     "kanji": "総",
     "meaning": "Tổng (Tổng hợp)",
     "onyomi": "ソウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "総合 (Tổng hợp), 総数 (Tổng số)"
   },
   {
     "kanji": "領",
     "meaning": "Lãnh (Lãnh thổ)",
     "onyomi": "リョウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "領収書 (Hóa đơn), Lãnh vực (Lĩnh vực)"
   },
   {
@@ -248,7 +248,7 @@
     "kanji": "理",
     "meaning": "Lý (Xử lý)",
     "onyomi": "リ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "理由 (Lý do), 修理 (Sửa chữa)"
   },
   {
@@ -283,7 +283,7 @@
     "kanji": "達",
     "meaning": "Đạt (Đạt đến)",
     "onyomi": "タツ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "達成 (Đạt được), 発達 (Thành thạo)"
   },
   {
@@ -304,21 +304,21 @@
     "kanji": "具",
     "meaning": "Cụ (Công cụ)",
     "onyomi": "グ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "工具 (Đồ nghề), 具合 (Tình trạng máy)"
   },
   {
     "kanji": "状",
     "meaning": "Trạng (Trạng thái)",
     "onyomi": "ジョウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "状態 (Trạng thái), 状況 (Tình hình)"
   },
   {
     "kanji": "態",
     "meaning": "Thái (Thái độ)",
     "onyomi": "タイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "態度 (Thái độ), 形態 (Hình thái)"
   },
   {
@@ -360,7 +360,7 @@
     "kanji": "適",
     "meaning": "Thích (Thích hợp)",
     "onyomi": "テキ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "適切 (Thích hợp), 適応 (Thích ứng)"
   },
   {
@@ -381,7 +381,7 @@
     "kanji": "意",
     "meaning": "Ý (Ý nghĩa)",
     "onyomi": "イ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "注意 (Chú ý/Cẩn thận), 意識 (Ý thức)"
   },
   {
@@ -416,7 +416,7 @@
     "kanji": "電",
     "meaning": "Điện (Điện năng)",
     "onyomi": "デン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "電気 (Điện), 停電 (Mất điện)"
   },
   {
@@ -528,7 +528,7 @@
     "kanji": "業",
     "meaning": "Nghiệp (Công việc)",
     "onyomi": "ギョウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "残業 (Làm thêm giờ), 産業 (Công nghiệp)"
   },
   {
@@ -570,7 +570,7 @@
     "kanji": "格",
     "meaning": "Cách (Tiêu chuẩn)",
     "onyomi": "カク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "規格 (Quy cách chuẩn), Tư cách (Quy chuẩn)"
   },
   {
@@ -682,14 +682,14 @@
     "kanji": "未",
     "meaning": "Vị (Chưa đến, vị lai)",
     "onyomi": "ミ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "未満 (Dưới mức chuẩn), 未満 (Chưa hoàn thành)"
   },
   {
     "kanji": "期",
     "meaning": "Kỳ (Kỳ hạn, thời gian)",
     "onyomi": "キ / ゴ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "期間 (Thời hạn), 期限 (Hạn chót/Deadline)"
   },
   {
@@ -703,7 +703,7 @@
     "kanji": "製",
     "meaning": "Chế (Chế tạo, sản phẩm)",
     "onyomi": "セイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "製品 (Thành phẩm/Hàng hóa), 日本製 (Hàng Made in Japan)"
   },
   {
@@ -717,7 +717,7 @@
     "kanji": "質",
     "meaning": "Chất (Chất lượng, vật chất)",
     "onyomi": "シツ / シチ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "品質管理 (Quản lý chất lượng), 質問 (Câu hỏi)"
   },
   {
@@ -731,7 +731,7 @@
     "kanji": "式",
     "meaning": "Thức (Hình thức, công thức)",
     "onyomi": "シキ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "方式 (Phương thức vận hành), 正式 (Chính thức)"
   },
   {
@@ -780,7 +780,7 @@
     "kanji": "況",
     "meaning": "Huống (Tình huống, tình hình)",
     "onyomi": "キョウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "状況 (Tình hình), 近況 (Tình hình gần đây)"
   },
   {
@@ -899,7 +899,7 @@
     "kanji": "然",
     "meaning": "Nhiên (Tự nhiên, quả nhiên)",
     "onyomi": "ゼン / ネン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "突然 (Đột nhiên), 依然 (Vẫn như cũ)"
   },
   {
@@ -920,7 +920,7 @@
     "kanji": "巨",
     "meaning": "Cự (To lớn, khổng lồ)",
     "onyomi": "キョ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "巨大 (Khổng lồ), 巨額 (Khoản tiền lớn)"
   },
   {
@@ -976,7 +976,7 @@
     "kanji": "脳",
     "meaning": "Não (Bộ não)",
     "onyomi": "ノウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "首脳 (Đầu não/Lãnh đạo), 脳裏 (Trong tâm trí)"
   },
   {
@@ -1011,7 +1011,7 @@
     "kanji": "偶",
     "meaning": "Ngẫu (Ngẫu nhiên, tình cờ)",
     "onyomi": "グウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "偶然 (Ngẫu nhiên), 偶数 (Số chẵn)"
   },
   {
@@ -1032,7 +1032,7 @@
     "kanji": "環",
     "meaning": "Hoàn (Vòng tròn, xung quanh)",
     "onyomi": "カン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "環境問題 (Vấn đề môi trường), 循環 (Tuần hoàn)"
   },
   {
@@ -1095,49 +1095,49 @@
     "kanji": "禁",
     "meaning": "Cấm (Cấm đoán, cấm chỉ)",
     "onyomi": "キン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "禁止 (Cấm chỉ), 禁煙 (Cấm hút thuốc)"
   },
   {
     "kanji": "妥",
     "meaning": "Thỏa (Thỏa đáng, thỏa hiệp)",
     "onyomi": "ダ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "妥協 (Thỏa hiệp), 妥当 (Thỏa đáng/Hợp lý)"
   },
   {
     "kanji": "協",
     "meaning": "Hiệp (Hiệp lực, hợp tác)",
     "onyomi": "キョウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "協力 (Hiệp lực/Hợp tác), 協議 (Thảo luận/Bàn bạc)"
   },
   {
     "kanji": "局",
     "meaning": "Cục (Cục diện, bộ phận)",
     "onyomi": "キョク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "結局 (Kết cục/Chung cuộc), 薬局 (Hiệu thuốc)"
   },
   {
     "kanji": "域",
     "meaning": "Vực (Khu vực, lĩnh vực)",
     "onyomi": "イキ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "区域 (Khu vực/Vùng quy định), 地域 (Địa phương)"
   },
   {
     "kanji": "均",
     "meaning": "Quân (Bình quân, đồng đều)",
     "onyomi": "キン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "平均 (Bình quân/Trung bình), 均一 (Đồng giá/Đồng đều)"
   },
   {
     "kanji": "課",
     "meaning": "Khóa (Bộ phận, bài học)",
     "onyomi": "カ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "課長 (Trưởng nhóm/Quản đốc), 課題 (Chủ đề/Bài tập)"
   },
   {
@@ -1151,7 +1151,7 @@
     "kanji": "税",
     "meaning": "Thuế (Thuế má)",
     "onyomi": "ゼイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "税金 (Tiền thuế), 免税 (Miễn thuế)"
   },
   {
@@ -1165,7 +1165,7 @@
     "kanji": "績",
     "meaning": "Tích (Thành tích)",
     "onyomi": "セキ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "実績 (Thành tích thực tế/Data đã làm), 業績 (Kết quả kinh doanh)"
   },
   {
@@ -1193,7 +1193,7 @@
     "kanji": "案",
     "meaning": "Án (Đề án, phương án)",
     "onyomi": "アン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "案内 (Hướng dẫn/Dẫn đường), 💡 (Phương án)"
   },
   {
@@ -1207,7 +1207,7 @@
     "kanji": "賞",
     "meaning": "Thưởng (Phần thưởng, giải thưởng)",
     "onyomi": "ショウ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "賞与 (Tiền thưởng/Bonus), 賞品 (Phần thưởng)"
   },
   {
@@ -1242,7 +1242,7 @@
     "kanji": "閣",
     "meaning": "Các (Nội các, lâu đài)",
     "onyomi": "カク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "内閣 (Nội các chính phủ), 閣僚 (Thành viên nội các)"
   },
   {
@@ -1298,7 +1298,7 @@
     "kanji": "排",
     "meaning": "Bài (Bài tiết, xả ra)",
     "onyomi": "ハイ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "排水 (Thoát nước), 排気 (Xả khí/Khói thải)"
   },
   {
@@ -1354,21 +1354,21 @@
     "kanji": "毒",
     "meaning": "Độc (Chất độc, độc hại)",
     "onyomi": "ドク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "有毒 (Có độc), 消毒 (Khử trùng/Sát khuẩn)"
   },
   {
     "kanji": "気",
     "meaning": "Khí (Khí chất, không khí)",
     "onyomi": "キ / ケ",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "気体 (Thể khí), 💡 (Khí độc)"
   },
   {
     "kanji": "爆",
     "meaning": "Bộc (Nổ tung, bộc phát)",
     "onyomi": "バク",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "爆発 (Nổ tung), 💡 (Vụ nổ lớn)"
   },
   {
@@ -1466,7 +1466,7 @@
     "kanji": "芯",
     "meaning": "Tâm (Lõi, trục giữa)",
     "onyomi": "シン",
-    "kunyomi": "None",
+    "kunyomi": "",
     "example": "芯 (Lõi dây điện/Trục phôi), 💡 (Trung tâm/Lõi)"
   }
 ]
