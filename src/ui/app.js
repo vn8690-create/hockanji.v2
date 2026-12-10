@@ -188,6 +188,8 @@
     const kanjiGamesEngine = KQ.KanjiGamesEngine;
     const writingEngine = KQ.KanjiWritingEngine;
     const verifiedRadicals = KQ.VerifiedRadicals;
+    const vocabGamesEngine = KQ.VocabGamesEngine;
+    const grammarGamesEngine = KQ.GrammarGamesEngine;
 
     const sharedCtx = {
       registry,
@@ -202,6 +204,8 @@
       combinationEngine,
       kanjiGamesEngine,
       writingEngine,
+      vocabGamesEngine,
+      grammarGamesEngine,
       xpEngine,
       rewardEngine,
       progressEngine,
@@ -224,9 +228,18 @@
     const kanjiWritingView = KQ.KanjiWritingView
       ? KQ.KanjiWritingView.createKanjiWritingView(sharedCtx)
       : null;
+    const vocabGamesView = KQ.VocabGamesView
+      ? KQ.VocabGamesView.createVocabGamesView(sharedCtx)
+      : null;
+    const grammarGamesView = KQ.GrammarGamesView
+      ? KQ.GrammarGamesView.createGrammarGamesView(sharedCtx)
+      : null;
+
     sharedCtx.kanjiCombinationView = kanjiCombinationView;
     sharedCtx.kanjiGamesView = kanjiGamesView;
     sharedCtx.kanjiWritingView = kanjiWritingView;
+    sharedCtx.vocabGamesView = vocabGamesView;
+    sharedCtx.grammarGamesView = grammarGamesView;
 
     const homeView = KQ.HomeView.createHomeView(sharedCtx);
     const kanjiView = KQ.KanjiView.createKanjiView(sharedCtx);
@@ -266,8 +279,8 @@
       try {
         if (target === 'home') homeView.render(container);
         else if (target === 'kanji') await kanjiView.render(container, opts.level, { openMode: opts.mode });
-        else if (target === 'vocabulary') await vocabView.render(container, opts.level);
-        else if (target === 'grammar') await grammarView.render(container, opts.level);
+        else if (target === 'vocabulary') await vocabView.render(container, opts.level, { openMode: opts.mode });
+        else if (target === 'grammar') await grammarView.render(container, opts.level, { openMode: opts.mode });
         else if (target === 'challenge') await challengeView.render(container, opts.level);
       } catch (err) {
         if (container) {
@@ -316,6 +329,8 @@
       kanjiCombinationView,
       kanjiGamesView,
       kanjiWritingView,
+      vocabGamesView,
+      grammarGamesView,
       getArea: () => currentArea
     };
 

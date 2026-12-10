@@ -200,20 +200,44 @@
     function renderActiveReading() {
       if (!activeReading) return '';
       const p = activeReading.passage;
+      const totalQ = (p.questions || []).length;
+      const answeredCount = Object.keys(activeReading.answers || {}).length;
+      const allAnswered = totalQ > 0 && answeredCount >= totalQ;
+      const rate = activeReading.rate || 0.9;
       return `
-        <section class="kq-runner-panel" aria-label="Bài đọc hiểu Dokkai">
+        <section class="kq-runner-panel" id="kq-reading-runner" aria-label="Bài đọc hiểu & Luyện nghe Dokkai">
           <div class="kq-section-head">
             <div>
-              <span class="kq-badge jade">ĐỌC HIỂU ${p.level} · ${esc(p.type)}</span>
+              <span class="kq-badge jade">ĐỌC & NGHE HIỂU ${p.level} · ${esc(p.type)}</span>
               <h2 class="kq-section-title" style="margin-top:6px;">${esc(p.title)}</h2>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-tts">🔊 Nghe bài đọc (đã sửa lỗi Furigana)</button>
+              <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-read-tts">🔊 Nghe đoạn văn (${rate}×)</button>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-stop-tts">⏹ Dừng</button>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-listen-mode">${activeReading.listeningBlind ? '👁 Hiện bài đọc' : '🎧 Chế độ Luyện Nghe (Ẩn chữ)'}</button>
+              <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-furigana">${activeReading.showFurigana ? 'Ẩn Furigana' : 'Hiện Furigana'}</button>
               <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-trans">${activeReading.showTranslation ? 'Ẩn bản dịch' : 'Xem bản dịch'}</button>
               <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-read-close">Đóng</button>
             </div>
           </div>
-          <div class="kq-passage-box">${sanitizeExamHtml(p.passageHtml)}</div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span style="font-size:12px;font-weight:800;color:var(--ink-secondary);">Tốc độ nghe TTS:</span>
+            ${[[0.75, '0.75× Chậm'], [0.9, '0.9× Chuẩn'], [1.05, '1.05× Nhanh']].map(([r, lbl]) => `
+              <button type="button" class="kq-level-tab ${Math.abs(rate - r) < 0.01 ? 'active' : ''}" data-read-rate="${r}" style="height:28px;font-size:11.5px;padding:0 10px;">${lbl}</button>
+            `).join('')}
+            <span style="margin-left:auto;font-size:12px;font-weight:800;color:var(--ink-muted);">Đã trả lời ${answeredCount}/${totalQ} câu</span>
+          </div>
+
+          ${activeReading.listeningBlind
+            ? `<div class="kq-audio-hero" style="margin-bottom:14px;">
+                 <div style="font-size:32px;">🎧</div>
+                 <div style="font-weight:900;font-size:15px;">Chế độ Luyện Nghe (Listening Mode)</div>
+                 <div style="font-size:13px;color:var(--ink-secondary);">Văn bản đang tạm ẩn để bạn tập trung nghe tiếng Nhật. Bấm <strong>🔊 Nghe đoạn văn</strong> phía trên hoặc bấm <strong>👁 Hiện bài đọc</strong> bất cứ lúc nào!</div>
+               </div>`
+            : `<div class="kq-passage-box ${activeReading.showFurigana ? '' : 'kq-hide-rt'}">${sanitizeExamHtml(p.passageHtml)}</div>`
+          }
+
           ${activeReading.showTranslation ? `<div class="kq-card-soft" style="margin-bottom:14px;font-size:13.5px;"><strong>Bản dịch tiếng Việt:</strong><br/>${esc(p.translationVi)}</div>` : ''}
           ${p.questions.map((q, qIdx) => {
             const picked = activeReading.answers[qIdx];
@@ -228,13 +252,19 @@
                       if (oIdx === q.answer) cls = 'correct';
                       else if (oIdx === picked) cls = 'wrong';
                     }
-                    return `<button class="kq-option-btn ${cls}" data-read-q="${qIdx}" data-read-opt="${oIdx}">${oIdx + 1}. ${esc(opt)}</button>`;
+                    return `<button class="kq-option-btn ${cls}" data-read-q="${qIdx}" data-read-opt="${oIdx}" ${hasPicked ? 'disabled' : ''}>${oIdx + 1}. ${esc(opt)}</button>`;
                   }).join('')}
                 </div>
                 ${hasPicked && q.explanation ? `<div class="kq-feedback ${picked === q.answer ? 'correct' : 'wrong'}">${esc(q.explanation)}</div>` : ''}
               </div>
             `;
           }).join('')}
+
+          ${allAnswered ? `
+            <div class="kq-feedback correct" style="margin-top:14px;">
+              🎉 Bạn đã hoàn thành bài đọc hiểu <strong>${esc(p.title)}</strong>! ${activeReading.xpAwarded > 0 ? `Nhận +${activeReading.xpAwarded} XP (đã lưu tiến độ bài đọc).` : 'Đã ghi nhận hoàn thành.'}
+            </div>
+          ` : ''}
         </section>
       `;
     }
@@ -381,9 +411,20 @@
       container.querySelectorAll('[data-open-reading]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-open-reading'));
+          const p = readings[idx];
           activeExam = null;
           stopExamTimer();
-          activeReading = { passage: readings[idx], showTranslation: false, answers: {} };
+          activeReading = {
+            passage: p,
+            showTranslation: false,
+            showFurigana: true,
+            listeningBlind: false,
+            rate: 0.9,
+            answers: {},
+            completedClaimed: false,
+            xpAwarded: 0,
+            sessionKey: `read:${p.level}:${p.legacyKey}`
+          };
           render(container, currentLevel);
         });
       });
@@ -406,19 +447,56 @@
         });
       }
 
-      // Bind Active Reading events
+      // Bind Active Reading + Listening events
       if (activeReading) {
         const closeR = container.querySelector('#kq-read-close');
         if (closeR) closeR.addEventListener('click', () => { audioService.stop(); activeReading = null; render(container, currentLevel); });
         const transR = container.querySelector('#kq-read-trans');
         if (transR) transR.addEventListener('click', () => { activeReading.showTranslation = !activeReading.showTranslation; render(container, currentLevel); });
+        const furiR = container.querySelector('#kq-read-furigana');
+        if (furiR) furiR.addEventListener('click', () => { activeReading.showFurigana = !activeReading.showFurigana; render(container, currentLevel); });
+        const blindR = container.querySelector('#kq-read-listen-mode');
+        if (blindR) blindR.addEventListener('click', () => { activeReading.listeningBlind = !activeReading.listeningBlind; render(container, currentLevel); });
         const ttsR = container.querySelector('#kq-read-tts');
-        if (ttsR) ttsR.addEventListener('click', () => audioService.speakJapanese(activeReading.passage.passagePlainForTts));
+        if (ttsR) ttsR.addEventListener('click', () => audioService.speakJapanese(activeReading.passage.passagePlainForTts, { rate: activeReading.rate || 0.9 }));
+        const stopTtsR = container.querySelector('#kq-read-stop-tts');
+        if (stopTtsR) stopTtsR.addEventListener('click', () => audioService.stop());
+        container.querySelectorAll('[data-read-rate]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeReading.rate = Number(btn.getAttribute('data-read-rate')) || 0.9;
+            render(container, currentLevel);
+          });
+        });
         container.querySelectorAll('[data-read-q]').forEach(btn => {
           btn.addEventListener('click', () => {
             const qi = Number(btn.getAttribute('data-read-q'));
             const oi = Number(btn.getAttribute('data-read-opt'));
+            if (activeReading.answers[qi] !== undefined) return;
             activeReading.answers[qi] = oi;
+
+            const qs = activeReading.passage.questions || [];
+            if (!activeReading.completedClaimed && qs.length > 0 && Object.keys(activeReading.answers).length >= qs.length) {
+              activeReading.completedClaimed = true;
+              const right = qs.filter((q, idx) => activeReading.answers[idx] === q.answer).length;
+              const acc = Math.max(0.4, right / qs.length);
+              const res = awardValidSessionXp({
+                actionType: 'reading_lesson',
+                accuracy: acc,
+                sessionKey: activeReading.sessionKey,
+                questionsCompleted: qs.length,
+                level: activeReading.passage.level,
+                area: 'challenge',
+                title: `Đọc hiểu ${activeReading.passage.level}: ${activeReading.passage.title}`
+              });
+              activeReading.xpAwarded = res.grantedXp || 0;
+              storage.updateShadow(st => {
+                const set = new Set(st.extraReadingCompleted || []);
+                set.add(activeReading.passage.legacyKey);
+                st.extraReadingCompleted = [...set];
+                return st;
+              });
+              if (res.grantedXp > 0) showToast(`Hoàn thành Đọc hiểu! +${res.grantedXp} XP`);
+            }
             render(container, currentLevel);
           });
         });

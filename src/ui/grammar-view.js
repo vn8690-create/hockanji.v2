@@ -22,12 +22,13 @@
   }
 
   function createGrammarView(ctx) {
-    const { grammarAdapter, audioService, showToast } = ctx;
+    const { grammarAdapter, grammarGamesView, storage, audioService } = ctx;
 
     let currentLevel = 'N5';
     let searchTerm = '';
+    let activeGameMode = null; // null | 'builder' | 'particle' | 'quiz' | 'mistake' | 'conversation'
 
-    async function render(container, level) {
+    async function render(container, level, opts = {}) {
       if (!container) return;
       if (level) {
         const nextLvl = String(level).toUpperCase();
@@ -36,10 +37,27 @@
           searchTerm = '';
         }
       }
+      if (opts.openMode !== undefined) activeGameMode = opts.openMode;
+
+      const exitToArena = () => {
+        activeGameMode = null;
+        render(container, currentLevel);
+      };
+
+      if (activeGameMode && grammarGamesView) {
+        container.innerHTML = `<div id="kq-grammar-game-host"></div>`;
+        await grammarGamesView.render(container.querySelector('#kq-grammar-game-host'), {
+          mode: activeGameMode,
+          level: currentLevel,
+          onExit: exitToArena
+        });
+        return;
+      }
 
       container.innerHTML = `<div class="kq-card"><p style="margin:0;color:var(--ink-secondary);">Đang nạp kho Ngữ pháp ${currentLevel}...</p></div>`;
 
       const data = await grammarAdapter.getByLevel(currentLevel);
+      const snap = storage ? storage.getMergedSnapshot() : {};
       const filtered = data.items.filter(g => {
         if (!searchTerm) return true;
         const q = searchTerm.toLowerCase();
@@ -53,15 +71,15 @@
       `).join('');
 
       const gameModes = [
-        { icon: '🧱', title: 'Sentence Builder', badge: `${data.stats.cleanGameEligible} mẫu sạch`, cls: 'jade', desc: 'Kéo thả / chạm mảnh câu tiếng Nhật xếp đúng cấu trúc ngữ pháp.' },
-        { icon: '⚡', title: 'Particle Challenge', badge: 'Trợ từ chuẩn', cls: 'indigo', desc: 'Chọn đúng trợ từ は, が, を, に, で... kèm giải thích sắc thái.' },
-        { icon: '📝', title: 'Grammar Quiz', badge: `${data.stats.uniqueCount} mẫu câu`, cls: 'indigo', desc: 'Trắc nghiệm chọn cấu trúc đúng ngữ cảnh + giải thích mỗi lượt.' },
-        { icon: '🔍', title: 'Find the Mistake', badge: 'Phát hiện lỗi', cls: 'amber', desc: 'Tìm đoạn sai ngữ pháp trong câu và xem cách sửa chuẩn.' },
-        { icon: '💬', title: 'Conversation Challenge', badge: 'Hội thoại + TTS', cls: 'vermilion', desc: 'Chọn lời đáp tự nhiên đúng ngữ pháp và kính ngữ trong hội thoại.' }
+        { id: 'builder', icon: '🧱', title: '1. Sentence Builder', badge: `${data.stats.cleanGameEligible} mẫu sạch ✓`, cls: 'jade', desc: 'Kéo thả / chạm mảnh câu tiếng Nhật xếp đúng cấu trúc ngữ pháp.' },
+        { id: 'particle', icon: '⚡', title: '2. Particle Challenge', badge: 'Trợ từ chuẩn', cls: 'jade', desc: 'Chọn đúng trợ từ は, が, を, に, で, から... kèm giải thích sắc thái.' },
+        { id: 'quiz', icon: '📝', title: '3. Grammar Quiz', badge: `${data.stats.uniqueCount} mẫu câu`, cls: 'indigo', desc: 'Trắc nghiệm chọn cấu trúc đúng ngữ cảnh + giải thích mỗi lượt.' },
+        { id: 'mistake', icon: '🔍', title: '4. Find the Mistake', badge: 'Phát hiện lỗi', cls: 'amber', desc: 'Tìm đoạn sai trợ từ/ngữ pháp trong câu và xem cách sửa chuẩn.' },
+        { id: 'conversation', icon: '💬', title: '5. Conversation Challenge', badge: 'Hội thoại + TTS', cls: 'vermilion', desc: 'Chọn lời đáp tiếng Nhật tự nhiên đúng ngữ pháp trong hội thoại.' }
       ];
 
       const modeCardsHtml = gameModes.map(m => `
-        <button class="kq-mode-card" data-gram-mode="${esc(m.title)}">
+        <button class="kq-mode-card" data-gram-mode="${m.id}">
           <div class="kq-mode-head">
             <div class="kq-mode-icon" aria-hidden="true">${m.icon}</div>
             <span class="kq-badge ${m.cls}">${esc(m.badge)}</span>
@@ -100,7 +118,7 @@
       container.innerHTML = `
         <div class="kq-area-header">
           <div class="kq-area-title-wrap">
-            <span class="kq-area-eyebrow">GRAMMAR ARENA · 文法アリーナ</span>
+            <span class="kq-area-eyebrow">GRAMMAR ARENA · 文法アリーナ (MILESTONE 4)</span>
             <h1 class="kq-area-title">Đấu trường Ngữ pháp ${currentLevel}</h1>
           </div>
           <div class="kq-level-tabs" role="tablist" aria-label="Chọn cấp độ Ngữ pháp">${levelTabs}</div>
@@ -108,16 +126,20 @@
 
         <div class="kq-card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;">
           <div>
-            <strong>${data.stats.uniqueCount} mẫu ngữ pháp duy nhất</strong> (${data.stats.cleanGameEligible} mẫu đủ ví dụ sạch cho game)
-            ${data.stats.duplicateCount > 0 ? `· đã gộp ${data.stats.duplicateCount} mẫu trùng` : ''}
+            <strong>${data.stats.uniqueCount} mẫu ngữ pháp duy nhất</strong> (${data.stats.cleanGameEligible} mẫu đủ ví dụ sạch · 5/5 game mode đã mở!)
             ${data.stats.isolatedExamples > 0 ? `· <span style="color:var(--state-hint);font-weight:800;">đã cô lập ${data.stats.isolatedExamples} câu ví dụ lỗi chờ duyệt</span>` : ''}
+            · Đã chơi ${snap.grammarGamesStats?.sessionsCompleted || 0} vòng
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-gram-quick-builder">🧱 Ghép Câu (${currentLevel})</button>
+            <button class="kq-btn kq-btn-primary kq-btn-sm" id="kq-gram-quick-particle">⚡ Trợ Từ</button>
           </div>
         </div>
 
         <div class="kq-section-head">
           <div>
             <h2 class="kq-section-title">🎮 5 Chế độ chơi Grammar Arena</h2>
-            <p class="kq-section-sub">Mỗi lượt chơi đều giải thích rõ cấu trúc ngữ pháp và đáp án tiếng Việt</p>
+            <p class="kq-section-sub">Mỗi lượt chơi đều giải thích rõ cấu trúc ngữ pháp và đáp án tiếng Việt + nghe TTS</p>
           </div>
         </div>
         <div class="kq-mode-grid">${modeCardsHtml}</div>
@@ -138,9 +160,15 @@
 
       container.querySelectorAll('[data-gram-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          showToast(`${btn.getAttribute('data-gram-mode')} sẽ mở chơi đầy đủ ở Milestone 4!`);
+          activeGameMode = btn.getAttribute('data-gram-mode');
+          render(container, currentLevel);
         });
       });
+
+      const qBuild = container.querySelector('#kq-gram-quick-builder');
+      if (qBuild) qBuild.addEventListener('click', () => { activeGameMode = 'builder'; render(container, currentLevel); });
+      const qPart = container.querySelector('#kq-gram-quick-particle');
+      if (qPart) qPart.addEventListener('click', () => { activeGameMode = 'particle'; render(container, currentLevel); });
 
       container.querySelectorAll('[data-gram-speak]').forEach(btn => {
         btn.addEventListener('click', () => audioService.speakJapanese(btn.getAttribute('data-gram-speak')));

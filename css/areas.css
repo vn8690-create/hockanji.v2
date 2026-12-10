@@ -1402,4 +1402,187 @@
   text-align: center;
 }
 
+/* ---- MILESTONE 4: VOCABULARY WORLD, GRAMMAR ARENA & READING/LISTENING ---- */
+.kq-match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.kq-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kq-match-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  box-shadow: var(--shadow-card);
+}
+
+.kq-match-tile:hover:not(:disabled) {
+  border-color: var(--brand-indigo);
+  transform: translateY(-1px);
+}
+
+.kq-match-tile.selected {
+  border-color: var(--brand-vermilion);
+  background: var(--brand-vermilion-soft, rgba(217, 79, 51, 0.10));
+}
+
+.kq-match-tile.matched {
+  border-color: var(--state-correct, #1F8A65);
+  background: rgba(31, 138, 101, 0.10);
+  opacity: 0.62;
+  cursor: default;
+}
+
+.kq-audio-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.kq-audio-play-big {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--brand-vermilion), #E86A42);
+  color: #fff;
+  font-size: 32px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(217, 79, 51, 0.28);
+  transition: transform 0.15s ease;
+}
+
+.kq-audio-play-big:active {
+  transform: scale(0.95);
+}
+
+.kq-speed-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.kq-builder-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1.5px dashed var(--border-strong, var(--border-subtle));
+  min-height: 58px;
+}
+
+.kq-builder-slot {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-subtle);
+  background: var(--bg-surface-soft);
+  color: var(--ink-primary);
+  font-family: var(--font-ja);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kq-builder-slot.filled {
+  border-style: solid;
+  border-color: var(--brand-indigo);
+  background: var(--bg-surface);
+}
+
+.kq-builder-slot.is-ok {
+  border-color: var(--state-correct, #1F8A65);
+  background: rgba(31, 138, 101, 0.12);
+}
+
+.kq-builder-slot.is-revealed {
+  border-color: var(--brand-amber);
+  background: var(--brand-amber-soft);
+}
+
+.kq-builder-pool {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.kq-builder-chip {
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-ja);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+
+.kq-builder-chip.used {
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.kq-conv-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.kq-conv-speaker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kq-conv-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.kq-hide-rt ruby rt {
+  display: none;
+}
+
+
 

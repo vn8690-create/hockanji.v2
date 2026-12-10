@@ -22,12 +22,13 @@
   }
 
   function createVocabView(ctx) {
-    const { vocabAdapter, storage, audioService, showToast, refreshChrome } = ctx;
+    const { vocabAdapter, vocabGamesView, storage, audioService, refreshChrome } = ctx;
 
     let currentLevel = 'N5';
     let searchTerm = '';
     let selectedTopic = 'all';
     let selectedStatus = 'all';
+    let activeGameMode = null; // null | 'match' | 'listen' | 'fill' | 'memory' | 'complete'
 
     function toggleMastered(levelLower, legacyId) {
       storage.updateShadow(st => {
@@ -40,7 +41,7 @@
       refreshChrome();
     }
 
-    async function render(container, level) {
+    async function render(container, level, opts = {}) {
       if (!container) return;
       if (level) {
         const nextLvl = String(level).toUpperCase();
@@ -50,6 +51,22 @@
           selectedTopic = 'all';
           selectedStatus = 'all';
         }
+      }
+      if (opts.openMode !== undefined) activeGameMode = opts.openMode;
+
+      const exitToWorld = () => {
+        activeGameMode = null;
+        render(container, currentLevel);
+      };
+
+      if (activeGameMode && vocabGamesView) {
+        container.innerHTML = `<div id="kq-vocab-game-host"></div>`;
+        await vocabGamesView.render(container.querySelector('#kq-vocab-game-host'), {
+          mode: activeGameMode,
+          level: currentLevel,
+          onExit: exitToWorld
+        });
+        return;
       }
 
       container.innerHTML = `<div class="kq-card"><p style="margin:0;color:var(--ink-secondary);">Đang tải kho Từ vựng ${currentLevel}...</p></div>`;
@@ -81,15 +98,15 @@
       `).join('');
 
       const gameModes = [
-        { icon: '🔗', title: 'Match Word', badge: `${data.stats.total} từ`, cls: 'indigo', desc: 'Nối nhanh cặp từ tiếng Nhật và nghĩa tiếng Việt.' },
-        { icon: '🎧', title: 'Listen & Choose', badge: 'TTS ja-JP', cls: 'jade', desc: 'Nghe phát âm tiếng Nhật và chọn đúng thẻ từ.' },
-        { icon: '✏️', title: 'Fill in the Blank', badge: data.stats.withCloze > 0 ? `${data.stats.withCloze} câu cloze` : 'Chờ ví dụ N1', cls: data.stats.withCloze > 0 ? 'amber' : 'vermilion', desc: 'Điền từ đúng vào chỗ trống trong câu ví dụ.' },
-        { icon: '🃏', title: 'Word Memory', badge: `${data.topics.length} chủ đề`, cls: 'indigo', desc: 'Lật thẻ ghi nhớ từ vựng theo từng chủ đề JLPT.' },
-        { icon: '💬', title: 'Sentence Completion', badge: data.stats.withExample > 0 ? `${data.stats.withExample} ngữ cảnh` : 'Chờ ví dụ N1', cls: data.stats.withExample > 0 ? 'indigo' : 'vermilion', desc: 'Hoàn thiện câu tiếng Nhật theo sắc thái tự nhiên.' }
+        { id: 'match', icon: '🔗', title: '1. Match Word', badge: `${data.stats.total} từ · Mở chơi`, cls: 'jade', desc: 'Nối nhanh cặp từ tiếng Nhật (Kanji + Kana) và nghĩa tiếng Việt.' },
+        { id: 'listen', icon: '🎧', title: '2. Listen & Choose', badge: 'Luyện nghe · TTS', cls: 'jade', desc: 'Nghe phát âm tiếng Nhật (3 tốc độ 0.75×–1.05×) và chọn đúng thẻ từ.' },
+        { id: 'fill', icon: '✏️', title: '3. Fill in the Blank', badge: data.stats.withCloze > 0 ? `${data.stats.withCloze} câu cloze` : 'Ngữ cảnh N1', cls: data.stats.withCloze > 0 ? 'amber' : 'indigo', desc: 'Điền từ đúng vào chỗ trống trong câu ví dụ thực tế.' },
+        { id: 'memory', icon: '🃏', title: '4. Word Memory', badge: `${data.topics.length} chủ đề`, cls: 'indigo', desc: 'Lật thẻ ghi nhớ cặp Từ vựng ↔ Nghĩa tiếng Việt theo cấp độ JLPT.' },
+        { id: 'complete', icon: '💬', title: '5. Sentence Completion', badge: data.stats.withExample > 0 ? `${data.stats.withExample} ngữ cảnh` : 'Sắc thái N1', cls: 'indigo', desc: 'Hoàn thiện câu tiếng Nhật theo ngữ cảnh tự nhiên kèm bản dịch.' }
       ];
 
       const modeCardsHtml = gameModes.map(m => `
-        <button class="kq-mode-card" data-vocab-mode="${esc(m.title)}">
+        <button class="kq-mode-card" data-vocab-mode="${m.id}">
           <div class="kq-mode-head">
             <div class="kq-mode-icon" aria-hidden="true">${m.icon}</div>
             <span class="kq-badge ${m.cls}">${esc(m.badge)}</span>
@@ -135,7 +152,7 @@
       container.innerHTML = `
         <div class="kq-area-header">
           <div class="kq-area-title-wrap">
-            <span class="kq-area-eyebrow">VOCABULARY WORLD · 語彙の世界</span>
+            <span class="kq-area-eyebrow">VOCABULARY WORLD · 語彙の世界 (MILESTONE 4)</span>
             <h1 class="kq-area-title">Thế giới Từ vựng ${currentLevel}</h1>
           </div>
           <div class="kq-level-tabs" role="tablist" aria-label="Chọn cấp độ Từ vựng">${levelTabs}</div>
@@ -144,10 +161,13 @@
         <section class="kq-card" style="margin-bottom:16px;">
           <div class="kq-section-head" style="margin-bottom:8px;">
             <div>
-              <h2 class="kq-section-title">Tiến độ Từ vựng ${currentLevel}</h2>
-              <p class="kq-section-sub">${masteredCount}/${data.stats.total} từ đã nhớ · ${data.stats.pureCompounds} từ ghép thuần Kanji</p>
+              <h2 class="kq-section-title">Tiến độ Từ vựng ${currentLevel} · 5/5 Game Mode đã mở!</h2>
+              <p class="kq-section-sub">${masteredCount}/${data.stats.total} từ đã nhớ · ${data.stats.pureCompounds} từ ghép thuần Kanji · Đã chơi ${snap.vocabGamesStats?.sessionsCompleted || 0} vòng</p>
             </div>
-            <span class="kq-badge jade">${pct}%</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-vocab-quick-listen">🎧 Luyện nghe (${currentLevel})</button>
+              <span class="kq-badge jade">${pct}%</span>
+            </div>
           </div>
           <div class="kq-bar-track">
             <div class="kq-bar-fill" style="transform: scaleX(${pct / 100});"></div>
@@ -157,7 +177,7 @@
         <div class="kq-section-head">
           <div>
             <h2 class="kq-section-title">🎮 5 Chế độ chơi Vocabulary World</h2>
-            <p class="kq-section-sub">Triển khai trọn bộ mini-game Từ vựng ở Milestone 4 trên nền dữ liệu chuẩn hóa</p>
+            <p class="kq-section-sub">Chạm bất kỳ chế độ nào để luyện Từ vựng, Luyện Nghe (TTS) & nhận XP RPG</p>
           </div>
         </div>
         <div class="kq-mode-grid">${modeCardsHtml}</div>
@@ -186,9 +206,18 @@
 
       container.querySelectorAll('[data-vocab-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          showToast(`${btn.getAttribute('data-vocab-mode')} sẽ mở chơi đầy đủ ở Milestone 4!`);
+          activeGameMode = btn.getAttribute('data-vocab-mode');
+          render(container, currentLevel);
         });
       });
+
+      const qListen = container.querySelector('#kq-vocab-quick-listen');
+      if (qListen) {
+        qListen.addEventListener('click', () => {
+          activeGameMode = 'listen';
+          render(container, currentLevel);
+        });
+      }
 
       container.querySelectorAll('[data-vocab-speak]').forEach(btn => {
         btn.addEventListener('click', () => audioService.speakJapanese(btn.getAttribute('data-vocab-speak')));
