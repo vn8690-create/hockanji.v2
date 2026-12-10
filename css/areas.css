@@ -1403,6 +1403,15 @@
 }
 
 /* ---- MILESTONE 4: VOCABULARY WORLD, GRAMMAR ARENA & READING/LISTENING ---- */
+.kq-comb-hud-center {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.kq-comb-hud-center > div:first-child {
+  gap: 10px;
+}
+
 .kq-match-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

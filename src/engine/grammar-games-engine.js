@@ -83,10 +83,11 @@
       buf += ch;
       const isLast = i === chars.length - 1;
       const next = chars[i + 1] || '';
+      const isCopulaDe = ch === 'で' && (next === 'す' || next === 'し');
       if (isLast) {
         raw.push(buf);
         buf = '';
-      } else if (breakChars.has(ch) && buf.length >= 2 && next !== '。' && next !== '？' && next !== '！') {
+      } else if (breakChars.has(ch) && !isCopulaDe && buf.length >= 2 && next !== '。' && next !== '？' && next !== '！') {
         raw.push(buf);
         buf = '';
       }
@@ -122,13 +123,13 @@
   }
 
   /**
-   * Finds a clean, natural particle occurrence inside a verified Japanese sentence.
+   * Finds a clean, natural standalone particle occurrence inside a verified Japanese sentence,
+   * strictly avoiding false matches inside copulas (です/でした/でしょう) or lexical kana words.
    */
   function extractCleanParticleMatch(jaPlain) {
     const text = String(jaPlain || '').trim();
     if (text.length < 6) return null;
 
-    // Prefer single-character core particles & 2-char particles occurring in the interior of the sentence
     for (const p of TARGET_PARTICLES) {
       let searchFrom = 1;
       while (searchFrom < text.length - p.length - 1) {
@@ -136,8 +137,20 @@
         if (pos === -1 || pos >= text.length - p.length - 1) break;
         const prev = text[pos - 1];
         const next = text[pos + p.length];
-        // Avoid splitting inside punctuation or repeated same char
-        if (!/[。、！？「」『』（）()\s]/.test(prev) && !/[。、！？\s]/.test(next) && prev !== p && next !== p) {
+        const after = text.slice(pos + p.length, pos + p.length + 3);
+        const before = text.slice(Math.max(0, pos - 2), pos);
+
+        // Guard against matching kana that belong to copulas or non-particle lexical words
+        let falseHit = false;
+        if (p === 'で' && (/^(す|した|しょ|き|も|は)/.test(after) || /ん$/.test(before))) falseHit = true;
+        if (p === 'は' && (/^(じ|や|な|い)/.test(after) || /で$/.test(before))) falseHit = true;
+        if (p === 'が' && /^(っ|ん|い)/.test(after)) falseHit = true;
+        if (p === 'に' && (/^(っ|ち|ほ)/.test(after) || /の$/.test(before))) falseHit = true;
+        if (p === 'と' && /^(て|き|こ|も|り)/.test(after)) falseHit = true;
+        if (p === 'も' && /^(し|う|の|っ)/.test(after)) falseHit = true;
+        if (p === 'の' && /^(で|に|だ|み)/.test(after)) falseHit = true;
+
+        if (!falseHit && !/[。、！？「」『』（）()\s]/.test(prev) && !/[。、！？\s]/.test(next) && prev !== p && next !== p) {
           return {
             particle: p,
             index: pos,
