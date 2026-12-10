@@ -87,6 +87,21 @@
           });
         }
 
+        if (ctx.playerSystemEngine) {
+          st.gameHistory = ctx.playerSystemEngine.appendGameHistory(st.gameHistory, {
+            sessionKey: session?.getState?.()?.sessionKey,
+            area: 'vocabulary',
+            mode: `vocab_${modeKey}`,
+            title: `${MODE_META[modeKey]?.title || modeKey}`,
+            level: currentLevel,
+            solved: rew.solved || 0,
+            total: rew.total || 0,
+            accuracyPct: rew.accuracyPct || 0,
+            xpEarned: rew.grantedXp || 0,
+            coinsEarned: rew.coinsEarned || 0
+          });
+        }
+
         st.lastActivity = {
           area: 'vocabulary',
           level: currentLevel,
