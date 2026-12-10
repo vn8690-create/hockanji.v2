@@ -1,0 +1,124 @@
+name: Build KANJI QUEST Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_version_name:
+        description: 'Tên phiên bản hiển thị (VD: 1.0.0)'
+        required: false
+        default: '1.0.0'
+      app_version_code:
+        description: 'Mã versionCode số nguyên tăng dần (VD: 1)'
+        required: false
+        default: '1'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Test & Build Android APK (Capacitor 6)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 2. Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 3. Setup Java 21 (required by Android Gradle Plugin 8+)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 4. Run full KANJI QUEST QA & Regression Suite (11 suites)
+        run: |
+          node tests/kanji-quest-m6-release.test.cjs
+          node tests/kanji-quest-m5.test.cjs
+          node tests/kanji-quest-m4.test.cjs
+          node tests/kanji-quest-m3-full.test.cjs
+          node tests/kanji-combination-m3-1.test.cjs
+          node tests/kanji-quest-m2.test.cjs
+          npm run test:golden-self
+          npm run test:vocab
+          npm run test:m2-1
+          npm run test:n1-state
+          npm run test:jlpt-mocks
+
+      - name: 5. Stage production web bundle into tmp/android-app/www
+        run: node scripts/prepare_android_www.mjs
+
+      - name: 6. Install Capacitor 6 & generate Android native project
+        working-directory: tmp/android-app
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: 7. Render crisp Android launcher icons from SVG crest
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null 2>&1 || true
+          if command -v rsvg-convert >/dev/null 2>&1; then
+            for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+              DENSITY="${spec%%:*}"
+              SIZE="${spec##*:}"
+              OUT="tmp/android-app/android/app/src/main/res/mipmap-${DENSITY}"
+              mkdir -p "$OUT"
+              rsvg-convert -w "$SIZE" -h "$SIZE" assets/icon-kanji-quest.svg -o "$OUT/ic_launcher.png"
+              cp "$OUT/ic_launcher.png" "$OUT/ic_launcher_round.png"
+              rsvg-convert -w "$((SIZE * 2))" -h "$((SIZE * 2))" assets/icon-kanji-quest.svg -o "$OUT/ic_launcher_foreground.png"
+            done
+          fi
+
+      - name: 8. Configure Android version & hardware back-button friendly WebView
+        env:
+          VER_NAME: ${{ github.event.inputs.app_version_name || '1.0.0' }}
+          VER_CODE: ${{ github.event.inputs.app_version_code || '1' }}
+        run: |
+          GRADLE="tmp/android-app/android/app/build.gradle"
+          sed -i "s/versionCode [0-9]\+/versionCode ${VER_CODE}/" "$GRADLE"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${VER_NAME}\"/" "$GRADLE"
+          # Ensure clean Vietnamese/Japanese label in strings.xml
+          STRINGS="tmp/android-app/android/app/src/main/res/values/strings.xml"
+          if [ -f "$STRINGS" ]; then
+            sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">KANJI QUEST<\/string>/' "$STRINGS"
+          fi
+
+      - name: 9. Build installable Android APK (assembleDebug)
+        working-directory: tmp/android-app/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 10. Package APK & SHA-256 checksum
+        run: |
+          mkdir -p tmp/apk-out
+          cp tmp/android-app/android/app/build/outputs/apk/debug/app-debug.apk tmp/apk-out/kanji-quest-android.apk
+          (cd tmp/apk-out && sha256sum kanji-quest-android.apk > SHA256SUMS.txt)
+          ls -lh tmp/apk-out/
+          cat tmp/apk-out/SHA256SUMS.txt
+
+      - name: 11. Upload Android APK as GitHub Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanji-quest-android-apk
+          path: |
+            tmp/apk-out/kanji-quest-android.apk
+            tmp/apk-out/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: 12. Attach APK to GitHub Release (when pushing tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            tmp/apk-out/kanji-quest-android.apk
+            tmp/apk-out/SHA256SUMS.txt
+          generate_release_notes: true
