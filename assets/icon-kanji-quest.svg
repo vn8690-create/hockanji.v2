@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="KANJI QUEST">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D94F33" />
+      <stop offset="55%" stop-color="#7B354B" />
+      <stop offset="100%" stop-color="#1E3254" />
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD075" />
+      <stop offset="100%" stop-color="#F5B442" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="url(#ring)" stroke-width="10" opacity="0.65" />
+  <text x="256" y="346" text-anchor="middle" fill="#FFFDF8" font-family="'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif" font-size="272" font-weight="900">漢</text>
+</svg>

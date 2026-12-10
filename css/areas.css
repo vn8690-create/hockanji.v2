@@ -1656,6 +1656,38 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+/* ---- MILESTONE 6: JLPT QUESTION NAVIGATOR ---- */
+.kq-exam-qgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.kq-exam-qpill {
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-soft);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kq-exam-qpill.answered {
+  background: var(--brand-indigo);
+  border-color: var(--brand-indigo);
+  color: #fff;
+}
+
+.kq-exam-qpill.current {
+  background: var(--brand-vermilion);
+  border-color: var(--brand-vermilion);
+  color: #fff;
+}
+
+
 
 
 

@@ -159,12 +159,21 @@
       const q = activeExam.questions[activeExam.index];
       const chosenIdx = activeExam.answers[activeExam.index];
       const answeredCount = Object.keys(activeExam.answers).length;
+      const navButtonsHtml = activeExam.questions.map((item, idx) => {
+        const isCur = idx === activeExam.index;
+        const isAns = activeExam.answers[idx] !== undefined;
+        const cls = isCur ? 'current' : (isAns ? 'answered' : '');
+        return `<button type="button" class="kq-exam-qpill ${cls}" data-exam-jump="${idx}" aria-label="Tới câu ${item.number}">${item.number}</button>`;
+      }).join('');
 
       return `
-        <section class="kq-runner-panel" aria-label="Đang làm đề thi JLPT">
+        <section class="kq-runner-panel" id="kq-jlpt-exam-runner" aria-label="Đang làm đề thi JLPT">
           <div class="kq-section-head" style="margin-bottom:10px;">
             <div>
-              <span class="kq-badge indigo">${esc(activeExam.code)} · ${esc(q.section)}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="kq-badge indigo">${esc(activeExam.code)} · ${esc(q.section)}</span>
+                ${q.passageId ? `<span class="kq-badge jade">📑 Cụm bài đọc nguyên bản</span>` : ''}
+              </div>
               <h2 class="kq-section-title" style="margin-top:6px;">Câu ${q.number} / ${activeExam.questions.length}</h2>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -193,6 +202,10 @@
               <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-exam-submit">Nộp bài ✓</button>
             </div>
           </div>
+          <details style="margin-top:12px;">
+            <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--brand-indigo);">🗺️ Bản đồ câu hỏi (${answeredCount}/${activeExam.questions.length} đã trả lời)</summary>
+            <div class="kq-exam-qgrid">${navButtonsHtml}</div>
+          </details>
         </section>
       `;
     }
@@ -442,6 +455,12 @@
         container.querySelectorAll('[data-exam-opt]').forEach(btn => {
           btn.addEventListener('click', () => {
             activeExam.answers[activeExam.index] = Number(btn.getAttribute('data-exam-opt'));
+            render(container, currentLevel);
+          });
+        });
+        container.querySelectorAll('[data-exam-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeExam.index = Number(btn.getAttribute('data-exam-jump'));
             render(container, currentLevel);
           });
         });

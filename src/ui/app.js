@@ -600,6 +600,16 @@
     applyTheme(storage.getTheme());
     const hashArea = (window.location.hash || '').replace(/^#/, '').toLowerCase();
     navigateTo(AREAS.includes(hashArea) ? hashArea : 'home');
+
+    // Register offline PWA Service Worker cleanly on http/https (GitHub Pages & Android PWA)
+    if (
+      typeof navigator !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      typeof window !== 'undefined' &&
+      /^https?:$/.test(window.location.protocol)
+    ) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   }
 
   if (document.readyState === 'loading') {
