@@ -22,7 +22,9 @@
     { id: 'ach-comb-first', name: 'Thợ Ghép Chữ', desc: 'Ghép đúng 5 từ Kanji trong Kanji Combination', icon: '🧩', coinReward: 25, check: s => (s.combinationStats?.totalSolved || 0) >= 5 },
     { id: 'ach-comb-master', name: 'Bậc Thầy Hợp Tự', desc: 'Đạt ≥90% ở mức Thử thách hoặc Cao thủ', icon: '🏅', coinReward: 50, check: s => (s.combinationStats?.highDifficultyClearCount || 0) >= 1 },
     { id: 'ach-radical-master', name: 'Kiến Trúc Sư Bộ Thủ', desc: 'Hoàn thành vòng Radical Puzzle xác minh KanjiVG', icon: '🧱', coinReward: 30, check: s => (s.kanjiGamesStats?.radicalSessions || 0) >= 1 },
-    { id: 'ach-boss-slayer', name: 'Chiến Binh Diệt Trùm', desc: 'Đánh bại Thủ vệ vùng JLPT trong Kanji Battle', icon: '⚔️', coinReward: 50, check: s => (s.kanjiGamesStats?.bossesDefeated || 0) >= 1 }
+    { id: 'ach-boss-slayer', name: 'Chiến Binh Diệt Trùm', desc: 'Đánh bại Thủ vệ vùng JLPT trong Kanji Battle', icon: '⚔️', coinReward: 50, check: s => (s.kanjiGamesStats?.bossesDefeated || 0) >= 1 },
+    { id: 'ach-vocab-explorer', name: 'Chinh Phục Từ Vựng', desc: 'Hoàn thành 2 vòng game trong Vocabulary World', icon: '🎧', coinReward: 35, check: s => (s.vocabGamesStats?.sessionsCompleted || 0) >= 2 },
+    { id: 'ach-grammar-knight', name: 'Hiệp Sĩ Ngữ Pháp', desc: 'Hoàn thành 2 vòng game trong Grammar Arena', icon: '🏛️', coinReward: 40, check: s => (s.grammarGamesStats?.sessionsCompleted || 0) >= 2 }
   ]);
 
   function getDateKey(date = new Date()) {

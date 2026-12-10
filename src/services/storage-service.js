@@ -147,6 +147,14 @@
           bossesDefeated: 0,
           defeatedBossLevels: []
         },
+        vocabGamesStats: {
+          sessionsCompleted: 0,
+          byMode: { match: 0, listen: 0, fill: 0, memory: 0, complete: 0 }
+        },
+        grammarGamesStats: {
+          sessionsCompleted: 0,
+          byMode: { builder: 0, particle: 0, quiz: 0, mistake: 0, conversation: 0 }
+        },
         extraWrittenKanji: []
       };
       const saved = safeJsonParse(store.getItem(KQ_STATE_KEY), null);
@@ -158,7 +166,17 @@
         extraVocabMastered: { ...defaults.extraVocabMastered, ...(saved.extraVocabMastered || {}) },
         combinationStats: { ...defaults.combinationStats, ...(saved.combinationStats || {}) },
         dailyTargetCounts: { ...defaults.dailyTargetCounts, ...(saved.dailyTargetCounts || {}) },
-        kanjiGamesStats: { ...defaults.kanjiGamesStats, ...(saved.kanjiGamesStats || {}) }
+        kanjiGamesStats: { ...defaults.kanjiGamesStats, ...(saved.kanjiGamesStats || {}) },
+        vocabGamesStats: {
+          ...defaults.vocabGamesStats,
+          ...(saved.vocabGamesStats || {}),
+          byMode: { ...defaults.vocabGamesStats.byMode, ...(saved.vocabGamesStats?.byMode || {}) }
+        },
+        grammarGamesStats: {
+          ...defaults.grammarGamesStats,
+          ...(saved.grammarGamesStats || {}),
+          byMode: { ...defaults.grammarGamesStats.byMode, ...(saved.grammarGamesStats?.byMode || {}) }
+        }
       };
     }
 
@@ -246,6 +264,8 @@
         pausedCombination: kq.pausedCombination,
         dailyTargetCounts: kq.dailyTargetCounts,
         kanjiGamesStats: kq.kanjiGamesStats,
+        vocabGamesStats: kq.vocabGamesStats,
+        grammarGamesStats: kq.grammarGamesStats,
         writtenKanjiList: [...new Set([...legacy.writtenKanji, ...(kq.extraWrittenKanji || [])])]
       };
     }
