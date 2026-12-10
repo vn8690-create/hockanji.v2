@@ -155,6 +155,13 @@
           sessionsCompleted: 0,
           byMode: { builder: 0, particle: 0, quiz: 0, mistake: 0, conversation: 0 }
         },
+        claimedDailyQuests: [],
+        claimedAchievements: [],
+        gameHistory: [],
+        syncQueue: [],
+        supabaseConfig: { url: '', anonKey: '' },
+        supabaseAuth: null,
+        lastSyncedAt: '',
         extraWrittenKanji: []
       };
       const saved = safeJsonParse(store.getItem(KQ_STATE_KEY), null);
@@ -176,7 +183,8 @@
           ...defaults.grammarGamesStats,
           ...(saved.grammarGamesStats || {}),
           byMode: { ...defaults.grammarGamesStats.byMode, ...(saved.grammarGamesStats?.byMode || {}) }
-        }
+        },
+        supabaseConfig: { ...defaults.supabaseConfig, ...(saved.supabaseConfig || {}) }
       };
     }
 
@@ -197,7 +205,7 @@
         id: legacy.profile?.id || 'GUEST-LOCAL',
         nickname: kq.profileOverride?.nickname || legacy.profile?.nickname || 'Lữ Khách Nhật Ngữ',
         avatar: kq.profileOverride?.avatar || legacy.profile?.avatar || '🦊',
-        mode: 'guest_offline'
+        mode: kq.supabaseAuth?.accessToken ? 'cloud_synced' : 'guest_offline'
       };
 
       const totalXp = legacy.xp + (Number(kq.addedXp) || 0);
@@ -258,6 +266,10 @@
         pausedExams: legacy.pausedExams,
         srsItems: kq.srsItems || {},
         claimedSessionKeys: kq.claimedSessionKeys || [],
+        claimedDailyQuests: kq.claimedDailyQuests || [],
+        claimedAchievements: kq.claimedAchievements || [],
+        gameHistory: kq.gameHistory || [],
+        lastSyncedAt: kq.lastSyncedAt || '',
         lastActivity: kq.lastActivity,
         muted: Boolean(kq.muted),
         combinationStats: kq.combinationStats,

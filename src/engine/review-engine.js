@@ -171,10 +171,38 @@
     };
   }
 
+  const STAGE_LABELS = Object.freeze([
+    'Mới học (4 giờ)',
+    'Bậc 1 (1 ngày)',
+    'Bậc 2 (3 ngày)',
+    'Bậc 3 (7 ngày)',
+    'Bậc 4 (14 ngày)',
+    'Thuần thục (30 ngày)'
+  ]);
+
+  function recordReview(existing, opts = {}, nowMs = Date.now()) {
+    const id = opts.entityId || opts.id || existing?.id;
+    const passed = Boolean(opts.passed);
+    const prevStage = existing ? existing.stage : 0;
+    const sched = scheduleNextReview(prevStage, passed, nowMs);
+    return {
+      id,
+      skill: opts.skill || opts.area || existing?.skill || 'kanji',
+      level: String(opts.level || existing?.level || 'N5').toUpperCase(),
+      label: opts.label || existing?.label || id,
+      mistakeCount: (existing?.mistakeCount || 0) + (passed ? 0 : 1),
+      stage: sched.stage,
+      nextReviewAt: sched.nextReviewAt,
+      lastReviewedAt: sched.lastReviewedAt
+    };
+  }
+
   return {
     SRS_INTERVALS_MS,
+    STAGE_LABELS,
     scheduleNextReview,
     recordOutcome,
+    recordReview,
     getDueItems,
     analyzeWeaknesses
   };
