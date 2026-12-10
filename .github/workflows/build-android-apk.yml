@@ -12,6 +12,8 @@ on:
         required: false
         default: '1'
   push:
+    branches:
+      - 'feat/kanji-quest-m0-m1-audit-design'
     tags:
       - 'v*'
 
