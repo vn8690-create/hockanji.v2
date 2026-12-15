@@ -135,26 +135,28 @@ async function main() {
     }
   });
 
-  // 3. Vocab Game 3 & 5: Fill in the Blank & Sentence Completion (verified N5-N2 cloze; honest N1 fallback)
-  await runTest('3. Vocab Fill-in-the-Blank & Sentence Completion use real N5–N2 examples and honest N1 fallback (zero fake sentences)', () => {
-    for (const lvl of ['N5', 'N4', 'N3', 'N2']) {
+  // 3. Vocab Game 3 & 5: Fill in the Blank & Sentence Completion (verified N5-N1 cloze + honest zero-example fallback)
+  await runTest('3. Vocab Fill-in-the-Blank & Sentence Completion use real N5–N1 examples and keep honest zero-example fallback', () => {
+    for (const lvl of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       const fill = VocabGamesEngine.createFillBlankSession({ level: lvl, vocabItems: vocabByLevel[lvl], count: 4, seed: `vf-${lvl}`, deps });
-      assert.strictEqual(fill.getState().meta.usesVerifiedCloze, true);
+      assert.strictEqual(fill.getState().meta.usesVerifiedCloze, true, `Expected verified cloze in ${lvl}`);
       assert.ok(fill.getState().current.sentenceJa.includes('（'), `Expected real cloze blank in ${lvl}`);
 
       const comp = VocabGamesEngine.createSentenceCompletionSession({ level: lvl, vocabItems: vocabByLevel[lvl], count: 4, seed: `vc-${lvl}`, deps });
-      assert.strictEqual(comp.getState().meta.usesVerifiedExamples, true);
+      assert.strictEqual(comp.getState().meta.usesVerifiedExamples, true, `Expected verified examples in ${lvl}`);
       assert.ok(comp.getState().current.sentenceJa.includes('＿＿＿'), `Expected sentence completion slot in ${lvl}`);
     }
 
-    // N1 must transparently report no_raw_examples and NOT invent fake N1 sentences
-    const n1Fill = VocabGamesEngine.createFillBlankSession({ level: 'N1', vocabItems: vocabByLevel.N1, count: 4, seed: 'vf-N1', deps });
-    assert.strictEqual(n1Fill.getState().meta.usesVerifiedCloze, false);
-    assert.strictEqual(n1Fill.getState().meta.fallbackReason, 'no_raw_examples');
+    // Items with no raw examples (e.g., base n1_moji_goi.json subset) must still transparently report no_raw_examples
+    const zeroExampleSubset = vocabByLevel.N1.filter(i => !i.hasExample);
+    assert.ok(zeroExampleSubset.length >= 4, 'Base N1 items without examples must remain intact');
+    const fbFill = VocabGamesEngine.createFillBlankSession({ level: 'N1', vocabItems: zeroExampleSubset, count: 4, seed: 'vf-N1-fb', deps });
+    assert.strictEqual(fbFill.getState().meta.usesVerifiedCloze, false);
+    assert.strictEqual(fbFill.getState().meta.fallbackReason, 'no_raw_examples');
 
-    const n1Comp = VocabGamesEngine.createSentenceCompletionSession({ level: 'N1', vocabItems: vocabByLevel.N1, count: 4, seed: 'vc-N1', deps });
-    assert.strictEqual(n1Comp.getState().meta.usesVerifiedExamples, false);
-    assert.strictEqual(n1Comp.getState().meta.fallbackReason, 'no_raw_examples');
+    const fbComp = VocabGamesEngine.createSentenceCompletionSession({ level: 'N1', vocabItems: zeroExampleSubset, count: 4, seed: 'vc-N1-fb', deps });
+    assert.strictEqual(fbComp.getState().meta.usesVerifiedExamples, false);
+    assert.strictEqual(fbComp.getState().meta.fallbackReason, 'no_raw_examples');
   });
 
   // 4. Vocab Game 4: Word Memory (12 cards, unique meanings, match + mismatch + stars + anti-XP-farm)

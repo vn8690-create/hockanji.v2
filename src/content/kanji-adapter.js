@@ -171,11 +171,27 @@
       items,
       stats: {
         rawCount: rawArray.length,
+        baseUniqueCount: items.length,
+        expansionCount: 0,
         uniqueCount: items.length,
         duplicateCount,
         noneFilteredCount
       }
     };
+  }
+
+  function resolveN1Expansion() {
+    if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest.N1VerifiedExpansion) {
+      return globalThis.KanjiQuest.N1VerifiedExpansion;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('./n1-verified-expansion.js');
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
   }
 
   function createKanjiAdapter(registry) {
@@ -197,6 +213,45 @@
         getHanVietMap()
       ]);
       const normalized = normalizeLevelList(raw, lvlUpper, hvMap);
+
+      if (lvlUpper === 'N1') {
+        const exp = resolveN1Expansion();
+        const extraList = Array.isArray(exp?.N1_EXTRA_KANJI) ? exp.N1_EXTRA_KANJI : [];
+        if (extraList.length > 0) {
+          const existingChars = new Set(normalized.items.map(k => k.char));
+          let added = 0;
+          extraList.forEach((rawExtra, idx) => {
+            const char = String(rawExtra?.kanji || '').trim();
+            if (!char || existingChars.has(char)) return;
+            existingChars.add(char);
+            const onyomi = splitReadings(rawExtra.onyomi);
+            const kunyomi = splitReadings(rawExtra.kunyomi);
+            const { hanViet, meaningVi, rawMeaning, isKokuji } = parseMeaningAndHanViet(rawExtra.meaning, char, hvMap);
+            const examples = parseExamples(rawExtra.example);
+            normalized.items.push({
+              id: toKanjiId(char),
+              char,
+              codepoint: `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`,
+              level: 'N1',
+              hanViet,
+              meaningVi,
+              rawMeaning,
+              isKokuji: Boolean(isKokuji),
+              onyomi,
+              kunyomi,
+              examples,
+              hasVerifiedRadical: false,
+              strokeSvgUrl: toKanjiVgUrl(char),
+              isExpansion: true,
+              sourceRefs: [`n1-verified-expansion.js#${idx}`]
+            });
+            added++;
+          });
+          normalized.stats.expansionCount = added;
+          normalized.stats.uniqueCount = normalized.items.length;
+        }
+      }
+
       levelCache.set(lvlUpper, normalized);
       return normalized;
     }

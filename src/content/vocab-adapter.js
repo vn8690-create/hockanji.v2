@@ -142,6 +142,20 @@
     };
   }
 
+  function resolveN1Expansion() {
+    if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest.N1VerifiedExpansion) {
+      return globalThis.KanjiQuest.N1VerifiedExpansion;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('./n1-verified-expansion.js');
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   function createVocabAdapter(registry, kanjiAdapter) {
     const levelCache = new Map();
     let compoundBankPromise = null;
@@ -152,6 +166,8 @@
 
       const hvMap = kanjiAdapter ? await kanjiAdapter.getHanVietMap() : await registry.loadJson('han_viet_map.json').catch(() => ({}));
       let items = [];
+      let baseCount = 0;
+      let expansionCount = 0;
 
       if (lvlUpper === 'N3') {
         items = N3_VERIFIED_BANK.map((tuple, idx) =>
@@ -171,6 +187,7 @@
             hvMap
           )
         );
+        baseCount = items.length;
       } else {
         const file = `${lvlUpper.toLowerCase()}_moji_goi.json`;
         const raw = await registry.loadJson(file);
@@ -178,6 +195,30 @@
         items = arr
           .filter(x => x && x.word && x.meaning)
           .map((x, idx) => normalizeVocabItem(x, lvlUpper, idx, file, hvMap));
+        baseCount = items.length;
+
+        if (lvlUpper === 'N1') {
+          const exp = resolveN1Expansion();
+          const extraVocab = Array.isArray(exp?.N1_EXTRA_VOCAB) ? exp.N1_EXTRA_VOCAB : [];
+          if (extraVocab.length > 0) {
+            const existingWords = new Set(items.map(i => i.word));
+            extraVocab.forEach((rawExtra, idx) => {
+              const w = String(rawExtra?.word || '').trim();
+              if (!w || existingWords.has(w) || !rawExtra.meaning) return;
+              existingWords.add(w);
+              const normalizedItem = normalizeVocabItem(
+                rawExtra,
+                'N1',
+                idx,
+                'n1-verified-expansion.js',
+                hvMap
+              );
+              normalizedItem.isExpansion = true;
+              items.push(normalizedItem);
+              expansionCount++;
+            });
+          }
+        }
       }
 
       const topicsMap = new Map();
@@ -193,6 +234,8 @@
         items,
         topics: [...topicsMap.values()],
         stats: {
+          baseCount,
+          expansionCount,
           total: items.length,
           withExample: items.filter(i => i.hasExample).length,
           withCloze: items.filter(i => i.hasCloze).length,

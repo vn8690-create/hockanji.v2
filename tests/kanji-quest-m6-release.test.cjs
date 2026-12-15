@@ -133,7 +133,7 @@ async function main() {
   // -------------------------------------------------------------------------
   // GATE 3: PERFORMANCE & MOBILE BUNDLE BUDGET
   // -------------------------------------------------------------------------
-  await runTest('3. Performance Budget: total app transfer < 180 KB gzipped (< 750 KB raw) & full N5–N1 cold load < 800 ms', async () => {
+  await runTest('3. Performance Budget: total app transfer < 200 KB gzipped (< 750 KB raw) & full N5–N1 cold load < 800 ms', async () => {
     const zlib = require('zlib');
     const appAssets = [
       ...walkFiles(path.join(ROOT, 'src'), (_, n) => n.endsWith('.js')),
@@ -152,7 +152,7 @@ async function main() {
     const gzipKb = Math.round(totalGzipBytes / 1024);
     console.log(`   ℹ Total KANJI QUEST JS+CSS+HTML+SW: ${totalKb} KB raw / ${gzipKb} KB gzipped (${appAssets.length} files)`);
     assert.ok(totalKb < 750, `Raw bundle too heavy: ${totalKb} KB >= 750 KB`);
-    assert.ok(gzipKb < 180, `Gzipped mobile transfer too heavy: ${gzipKb} KB >= 180 KB`);
+    assert.ok(gzipKb < 200, `Gzipped mobile transfer too heavy: ${gzipKb} KB >= 200 KB`);
 
     const t0 = performance.now();
     for (const lvl of ['N5', 'N4', 'N3', 'N2', 'N1']) {

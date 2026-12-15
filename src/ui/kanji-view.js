@@ -39,6 +39,7 @@
 
     let currentLevel = 'N5';
     let searchTerm = '';
+    let visibleLimit = 48;
     let activeGameMode = null; // null | 'combination' | 'radical' | 'reading' | 'memory' | 'writing' | 'battle'
     let currentContainer = null;
 
@@ -56,7 +57,13 @@
     async function render(container, level, opts = {}) {
       if (!container) return;
       currentContainer = container;
-      if (level) currentLevel = String(level).toUpperCase();
+      if (level) {
+        const nextLvl = String(level).toUpperCase();
+        if (nextLvl !== currentLevel) {
+          currentLevel = nextLvl;
+          visibleLimit = 48;
+        }
+      }
       if (opts.openMode) activeGameMode = opts.openMode;
 
       const exitToWorkshop = () => {
@@ -112,6 +119,9 @@
           k.kunyomi.join(' ').includes(searchTerm);
       });
 
+      const shownItems = filtered.slice(0, visibleLimit);
+      const remainingCount = Math.max(0, filtered.length - shownItems.length);
+
       const levelTabs = ['N5', 'N4', 'N3', 'N2', 'N1'].map(lvl => `
         <button class="kq-level-tab ${lvl === currentLevel ? 'active' : ''}" data-kanji-lvl="${lvl}">${lvl}</button>
       `).join('');
@@ -136,13 +146,13 @@
         </button>
       `).join('');
 
-      const kanjiCardsHtml = filtered.slice(0, 48).map(k => `
+      const kanjiCardsHtml = shownItems.map(k => `
         <article class="kq-kanji-card">
           <div class="kq-kanji-top">
             <div class="kq-kanji-glyph">${esc(k.char)}</div>
             <button class="kq-icon-btn" style="width:32px;height:32px;font-size:13px;" data-speak-ja="${esc(k.examples[0]?.word || k.char)}" title="Nghe phát âm" aria-label="Nghe ${esc(k.char)}">🔊</button>
           </div>
-          <div class="kq-kanji-hv">${k.hanViet ? esc(k.hanViet) : (k.isKokuji ? 'QUỐC TỰ NHẬT' : '—')}</div>
+          <div class="kq-kanji-hv">${k.hanViet ? esc(k.hanViet) : (k.isKokuji ? 'QUỐC TỰ NHẬT' : '—')}${k.isExpansion ? ' <span class="kq-badge jade" style="font-size:10px;padding:1px 5px;vertical-align:middle;">Mở rộng N1</span>' : ''}</div>
           <div class="kq-kanji-meaning">${esc(k.meaningVi)}</div>
           <div class="kq-kanji-readings">
             <span><strong>On:</strong> ${k.onyomi.length ? esc(k.onyomi.join(', ')) : '—'}</span>
@@ -151,6 +161,17 @@
           ${k.examples[0] ? `<div style="font-size:11.5px;color:var(--ink-muted);margin-top:auto;padding-top:4px;border-top:1px solid var(--border-subtle);">${esc(k.examples[0].word)} (${esc(k.examples[0].meaningVi)})</div>` : ''}
         </article>
       `).join('');
+
+      const expansionNote = kanjiRes.stats.expansionCount > 0
+        ? ` (${kanjiRes.stats.baseUniqueCount} gốc + ${kanjiRes.stats.expansionCount} gói mở rộng N1)`
+        : '';
+
+      const paginationHtml = remainingCount > 0
+        ? `<div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+             <button class="kq-btn kq-btn-primary kq-btn-sm" id="kq-kanji-load-more">Xem thêm (+${Math.min(48, remainingCount)} chữ · còn ${remainingCount})</button>
+             <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-kanji-show-all">Hiển thị tất cả (${filtered.length})</button>
+           </div>`
+        : '';
 
       container.innerHTML = `
         <div class="kq-area-header">
@@ -164,7 +185,7 @@
         <div class="kq-card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
           <div style="font-size:13px;font-weight:700;">
             Dữ liệu chuẩn hóa từ <code>${currentLevel.toLowerCase()}.json</code>:
-            <strong>${kanjiRes.stats.uniqueCount} chữ duy nhất</strong>
+            <strong>${kanjiRes.stats.uniqueCount} chữ duy nhất</strong>${expansionNote}
             ${kanjiRes.stats.noneFilteredCount > 0 ? `· đã lọc ${kanjiRes.stats.noneFilteredCount} chuỗi "None"` : ''}
             · <strong>6/6 game mode đã mở!</strong>
           </div>
@@ -186,18 +207,20 @@
 
         <div class="kq-section-head">
           <div>
-            <h2 class="kq-section-title">📖 Kho Kanji ${currentLevel} (${filtered.length}/${kanjiRes.stats.uniqueCount} chữ)</h2>
+            <h2 class="kq-section-title">📖 Kho Kanji ${currentLevel} (hiển thị ${shownItems.length}/${filtered.length} chữ)</h2>
             <p class="kq-section-sub">Mỗi chữ gắn ID ổn định (kanji:U+XXXX), ánh xạ Hán Việt và ví dụ thực tế</p>
           </div>
           <input class="kq-input" id="kq-kanji-search" style="max-width:260px;" type="search" placeholder="Tìm chữ, âm Hán Việt, nghĩa..." value="${esc(searchTerm)}" />
         </div>
 
         <div class="kq-kanji-grid">${kanjiCardsHtml}</div>
+        ${paginationHtml}
       `;
 
       container.querySelectorAll('[data-kanji-lvl]').forEach(btn => {
         btn.addEventListener('click', () => {
           searchTerm = '';
+          visibleLimit = 48;
           render(container, btn.getAttribute('data-kanji-lvl'));
         });
       });
@@ -206,9 +229,19 @@
       if (searchEl) {
         searchEl.addEventListener('input', e => {
           searchTerm = e.target.value;
+          visibleLimit = 48;
           render(container, currentLevel);
         });
       }
+
+      container.querySelector('#kq-kanji-load-more')?.addEventListener('click', () => {
+        visibleLimit += 48;
+        render(container, currentLevel);
+      });
+      container.querySelector('#kq-kanji-show-all')?.addEventListener('click', () => {
+        visibleLimit = filtered.length;
+        render(container, currentLevel);
+      });
 
       container.querySelector('#kq-launch-comb-btn')?.addEventListener('click', () => openMode('combination', currentLevel));
       container.querySelector('#kq-launch-battle-btn')?.addEventListener('click', () => openMode('battle', currentLevel));

@@ -46,16 +46,18 @@ async function runTests() {
     const n2 = await kanjiAdapter.getByLevel('N2');
     const n1 = await kanjiAdapter.getByLevel('N1');
 
-    // Verify exact unique counts across all 5 levels
+    // Verify exact unique counts across all 5 levels (base JSON + verified N1 expansion)
     assert.equal(n5.stats.uniqueCount, 99);
     assert.equal(n4.stats.uniqueCount, 186);
     assert.equal(n3.stats.uniqueCount, 367);
     assert.equal(n2.stats.uniqueCount, 210);
-    assert.equal(n1.stats.uniqueCount, 134);
+    assert.equal(n1.stats.baseUniqueCount, 134, 'Base n1.json must remain strictly 134 unique Kanji');
+    assert.equal(n1.stats.expansionCount, 120, 'Verified N1 expansion must supply +120 non-overlapping Kanji');
+    assert.equal(n1.stats.uniqueCount, 254, 'Total N1 Kanji must be 134 base + 120 expansion = 254');
 
     // Verify integrated N1-N3 source files contain ZERO duplicate records and ZERO literal "None"
     for (const [lvl, res] of [['N3', n3], ['N2', n2], ['N1', n1]]) {
-      assert.equal(res.stats.rawCount, res.stats.uniqueCount, `${lvl} source file must have zero duplicates`);
+      assert.equal(res.stats.rawCount, res.stats.baseUniqueCount, `${lvl} source file must have zero duplicates`);
       assert.equal(res.stats.duplicateCount, 0, `${lvl} duplicateCount must be 0 after PR #1`);
       assert.equal(res.stats.noneFilteredCount, 0, `${lvl} literal None count must be 0 after PR #1`);
     }
@@ -79,7 +81,7 @@ async function runTests() {
     }
 
     const canonical = await kanjiAdapter.getAllCanonical();
-    assert.equal(canonical.length, 791);
+    assert.equal(canonical.length, 911);
 
     // Dedicated synthetic fixture: verify adapter duplicate detection/merging and None filtering without valid data loss
     const syntheticKanji = [
@@ -106,18 +108,21 @@ async function runTests() {
   });
 
   // 2. Content Engine — VocabAdapter
-  await test('VocabAdapter loads N5–N1 counts and 404 verified pure-Kanji compounds', async () => {
+  await test('VocabAdapter loads N5–N1 counts (incl. N1 expansion) and 464 verified pure-Kanji compounds', async () => {
     const counts = {};
     for (const lvl of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       const res = await vocabAdapter.getByLevel(lvl);
       counts[lvl] = res.stats.total;
     }
-    assert.deepEqual(counts, { N5: 30, N4: 60, N3: 49, N2: 120, N1: 83 });
+    assert.deepEqual(counts, { N5: 30, N4: 60, N3: 49, N2: 120, N1: 143 });
     const n1 = await vocabAdapter.getByLevel('N1');
-    assert.equal(n1.stats.withExample, 0, 'N1 missing examples must remain honest (0 invented)');
+    assert.equal(n1.stats.baseCount, 83, 'Base n1_moji_goi.json must remain strictly 83 items');
+    assert.equal(n1.stats.expansionCount, 60, 'Verified N1 expansion must supply +60 non-overlapping vocab items');
+    assert.equal(n1.stats.withExample, 60, 'All 60 N1 expansion vocab items must have verified Japanese example sentences');
+    assert.equal(n1.stats.withCloze, 60, 'All 60 N1 expansion vocab items must produce valid cloze sentences');
 
     const compounds = await vocabAdapter.getVerifiedCompounds();
-    assert.equal(compounds.length, 404);
+    assert.equal(compounds.length, 464);
     assert.ok(compounds.every(c => /^[\u4E00-\u9FFF]{2,4}$/.test(c.word) && c.kana && c.meaningVi));
   });
 

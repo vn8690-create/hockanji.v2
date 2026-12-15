@@ -28,6 +28,7 @@
     let searchTerm = '';
     let selectedTopic = 'all';
     let selectedStatus = 'all';
+    let visibleLimit = 40;
     let activeGameMode = null; // null | 'match' | 'listen' | 'fill' | 'memory' | 'complete'
 
     function toggleMastered(levelLower, legacyId) {
@@ -50,6 +51,7 @@
           searchTerm = '';
           selectedTopic = 'all';
           selectedStatus = 'all';
+          visibleLimit = 40;
         }
       }
       if (opts.openMode !== undefined) activeGameMode = opts.openMode;
@@ -93,6 +95,9 @@
         return true;
       });
 
+      const shownItems = filtered.slice(0, visibleLimit);
+      const remainingCount = Math.max(0, filtered.length - shownItems.length);
+
       const levelTabs = ['N5', 'N4', 'N3', 'N2', 'N1'].map(lvl => `
         <button class="kq-level-tab ${lvl === currentLevel ? 'active' : ''}" data-vocab-lvl="${lvl}">${lvl}</button>
       `).join('');
@@ -119,7 +124,7 @@
       const topicOptions = `<option value="all">Tất cả chủ đề (${data.topics.length})</option>` +
         data.topics.map(t => `<option value="${esc(t.id)}" ${t.id === selectedTopic ? 'selected' : ''}>${esc(t.label)} (${t.count})</option>`).join('');
 
-      const vocabCardsHtml = filtered.slice(0, 40).map(v => {
+      const vocabCardsHtml = shownItems.map(v => {
         const isMastered = masteredSet.has(v.legacyId);
         return `
           <article class="kq-vocab-card ${isMastered ? 'mastered' : ''}">
@@ -129,6 +134,7 @@
                   <span class="kq-vocab-word">${esc(v.word)}</span>
                   <span class="kq-badge indigo">${v.level}</span>
                   ${v.hanViet ? `<span class="kq-badge vermilion">${esc(v.hanViet)}</span>` : ''}
+                  ${v.isExpansion ? `<span class="kq-badge jade">Mở rộng N1</span>` : ''}
                 </div>
                 <div class="kq-vocab-kana">${esc(v.kana)} · <span style="color:var(--ink-muted);font-weight:600;">${esc(v.pos)}</span></div>
               </div>
@@ -149,6 +155,17 @@
         `;
       }).join('');
 
+      const expansionSub = data.stats.expansionCount > 0
+        ? ` (${data.stats.baseCount} gốc + ${data.stats.expansionCount} mở rộng có câu ví dụ)`
+        : '';
+
+      const paginationHtml = remainingCount > 0
+        ? `<div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+             <button class="kq-btn kq-btn-primary kq-btn-sm" id="kq-vocab-load-more">Xem thêm (+${Math.min(40, remainingCount)} từ · còn ${remainingCount})</button>
+             <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-vocab-show-all">Hiển thị tất cả (${filtered.length})</button>
+           </div>`
+        : '';
+
       container.innerHTML = `
         <div class="kq-area-header">
           <div class="kq-area-title-wrap">
@@ -162,7 +179,7 @@
           <div class="kq-section-head" style="margin-bottom:8px;">
             <div>
               <h2 class="kq-section-title">Tiến độ Từ vựng ${currentLevel} · 5/5 Game Mode đã mở!</h2>
-              <p class="kq-section-sub">${masteredCount}/${data.stats.total} từ đã nhớ · ${data.stats.pureCompounds} từ ghép thuần Kanji · Đã chơi ${snap.vocabGamesStats?.sessionsCompleted || 0} vòng</p>
+              <p class="kq-section-sub">${masteredCount}/${data.stats.total} từ đã nhớ${expansionSub} · ${data.stats.pureCompounds} từ ghép thuần Kanji · Đã chơi ${snap.vocabGamesStats?.sessionsCompleted || 0} vòng</p>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-vocab-quick-listen">🎧 Luyện nghe (${currentLevel})</button>
@@ -184,7 +201,7 @@
 
         <div class="kq-section-head">
           <div>
-            <h2 class="kq-section-title">📚 Sổ Từ Vựng ${currentLevel} (${filtered.length}/${data.stats.total} từ)</h2>
+            <h2 class="kq-section-title">📚 Sổ Từ Vựng ${currentLevel} (hiển thị ${shownItems.length}/${filtered.length} từ)</h2>
           </div>
         </div>
         <div class="kq-filter-bar">
@@ -198,6 +215,7 @@
         </div>
 
         <div class="kq-vocab-grid">${vocabCardsHtml || '<div class="kq-card">Không tìm thấy từ phù hợp bộ lọc.</div>'}</div>
+        ${paginationHtml}
       `;
 
       container.querySelectorAll('[data-vocab-lvl]').forEach(btn => {
@@ -230,12 +248,21 @@
         });
       });
 
+      container.querySelector('#kq-vocab-load-more')?.addEventListener('click', () => {
+        visibleLimit += 40;
+        render(container, currentLevel);
+      });
+      container.querySelector('#kq-vocab-show-all')?.addEventListener('click', () => {
+        visibleLimit = filtered.length;
+        render(container, currentLevel);
+      });
+
       const sEl = container.querySelector('#kq-vocab-search');
-      if (sEl) sEl.addEventListener('input', e => { searchTerm = e.target.value; render(container, currentLevel); });
+      if (sEl) sEl.addEventListener('input', e => { searchTerm = e.target.value; visibleLimit = 40; render(container, currentLevel); });
       const tEl = container.querySelector('#kq-vocab-topic');
-      if (tEl) tEl.addEventListener('change', e => { selectedTopic = e.target.value; render(container, currentLevel); });
+      if (tEl) tEl.addEventListener('change', e => { selectedTopic = e.target.value; visibleLimit = 40; render(container, currentLevel); });
       const stEl = container.querySelector('#kq-vocab-status');
-      if (stEl) stEl.addEventListener('change', e => { selectedStatus = e.target.value; render(container, currentLevel); });
+      if (stEl) stEl.addEventListener('change', e => { selectedStatus = e.target.value; visibleLimit = 40; render(container, currentLevel); });
     }
 
     return { render };
