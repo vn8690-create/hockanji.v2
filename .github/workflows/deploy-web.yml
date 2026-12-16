@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - 'main'
       - 'feat/kanji-quest-m0-m1-audit-design'
     paths:
       - 'index.html'

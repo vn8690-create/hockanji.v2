@@ -13,6 +13,7 @@ on:
         default: '1'
   push:
     branches:
+      - 'main'
       - 'feat/kanji-quest-m0-m1-audit-design'
     tags:
       - 'v*'
