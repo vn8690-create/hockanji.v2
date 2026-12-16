@@ -104,11 +104,16 @@ async function runTests() {
     assert.equal(bd[1].hanViet, 'GIỚI');
 
     const n1Compounds = await vocabAdapter.getVerifiedCompounds('N1');
+    const n1BaseOnly = n1Compounds.filter(c => String(c.sourceRef || '').startsWith('n1_moji_goi.json'));
+    const n1ExpansionOnly = n1Compounds.filter(c => String(c.sourceRef || '').startsWith('n1-verified-expansion.js'));
+    assert.ok(n1BaseOnly.length >= 60, 'Base n1_moji_goi.json compounds must remain intact');
+    assert.ok(n1ExpansionOnly.length >= 180, 'Verified N1 expansion compounds must be available');
+
     const n1Kanji = (await kanjiAdapter.getByLevel('N1')).items;
-    const n1Sess = KanjiCombinationEngine.createGameSession({
+    const n1BaseSess = KanjiCombinationEngine.createGameSession({
       level: 'N1',
       difficulty: 'easy',
-      levelCompounds: n1Compounds,
+      levelCompounds: n1BaseOnly,
       levelKanji: n1Kanji,
       allVerifiedCompounds,
       canonicalKanjiByChar: canonicalByChar,
@@ -116,7 +121,21 @@ async function runTests() {
       seed: 7,
       deps: ENGINE_DEPS
     });
-    assert.equal(n1Sess.getState().currentRound.exampleJa, '', 'N1 sentence example must stay empty, never fabricated');
+    assert.equal(n1BaseSess.getState().currentRound.exampleJa, '', 'Base n1_moji_goi.json items must keep empty exampleJa, never fabricated');
+
+    const n1ExpSess = KanjiCombinationEngine.createGameSession({
+      level: 'N1',
+      difficulty: 'easy',
+      levelCompounds: n1ExpansionOnly,
+      levelKanji: n1Kanji,
+      allVerifiedCompounds,
+      canonicalKanjiByChar: canonicalByChar,
+      hanVietMap: hvMap,
+      seed: 7,
+      deps: ENGINE_DEPS
+    });
+    const expRound = n1ExpSess.getState().currentRound;
+    assert.ok(expRound.exampleJa && expRound.exampleJa.includes(expRound.targetWord), 'Expansion N1 compounds must carry verified Japanese example sentences');
   });
 
   // UNIT 3: Gameplay interactions (Tap-to-Slot, Drag & Drop, Hints, Wrong, Alternative Valid Compound, Reveal)

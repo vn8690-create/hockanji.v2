@@ -108,21 +108,21 @@ async function runTests() {
   });
 
   // 2. Content Engine — VocabAdapter
-  await test('VocabAdapter loads N5–N1 counts (incl. N1 expansion) and 464 verified pure-Kanji compounds', async () => {
+  await test('VocabAdapter loads N5–N1 counts (incl. N1 303-word pack) and 604 verified pure-Kanji compounds', async () => {
     const counts = {};
     for (const lvl of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       const res = await vocabAdapter.getByLevel(lvl);
       counts[lvl] = res.stats.total;
     }
-    assert.deepEqual(counts, { N5: 30, N4: 60, N3: 49, N2: 120, N1: 143 });
+    assert.deepEqual(counts, { N5: 30, N4: 60, N3: 49, N2: 120, N1: 303 });
     const n1 = await vocabAdapter.getByLevel('N1');
     assert.equal(n1.stats.baseCount, 83, 'Base n1_moji_goi.json must remain strictly 83 items');
-    assert.equal(n1.stats.expansionCount, 60, 'Verified N1 expansion must supply +60 non-overlapping vocab items');
-    assert.equal(n1.stats.withExample, 60, 'All 60 N1 expansion vocab items must have verified Japanese example sentences');
-    assert.equal(n1.stats.withCloze, 60, 'All 60 N1 expansion vocab items must produce valid cloze sentences');
+    assert.equal(n1.stats.expansionCount, 220, 'Verified N1 expansion must supply +220 non-overlapping vocab items');
+    assert.equal(n1.stats.withExample, 220, 'All 220 N1 expansion vocab items must have verified Japanese example sentences');
+    assert.equal(n1.stats.withCloze, 220, 'All 220 N1 expansion vocab items must produce valid cloze sentences');
 
     const compounds = await vocabAdapter.getVerifiedCompounds();
-    assert.equal(compounds.length, 464);
+    assert.equal(compounds.length, 604);
     assert.ok(compounds.every(c => /^[\u4E00-\u9FFF]{2,4}$/.test(c.word) && c.kana && c.meaningVi));
   });
 

@@ -17,7 +17,7 @@
     N4: { kanji: 186, vocab: 60, grammar: 63, reading: 16 },
     N3: { kanji: 367, vocab: 49, grammar: 114, reading: 1 },
     N2: { kanji: 210, vocab: 120, grammar: 123, reading: 1 },
-    N1: { kanji: 254, vocab: 143, grammar: 15, reading: 1 }
+    N1: { kanji: 254, vocab: 303, grammar: 15, reading: 1 }
   });
 
   function clampPct(done, total) {

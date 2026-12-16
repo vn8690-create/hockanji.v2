@@ -155,7 +155,8 @@ async function main() {
     session.useHint();
     assert.strictEqual(session.getState().hintUsed, true);
     assert.strictEqual(session.getState().slotState.values[0], r1.targetParts[0].glyph);
-    const r1t1 = r1.tiles.find(t => t.char === r1.targetParts[1].glyph && t.tileId !== session.getState().slotState.slots[0]);
+    const usedSlot0TileId = session.getState().slotState.slots[0]?.tile?.tileId;
+    const r1t1 = r1.tiles.find(t => t.char === r1.targetParts[1].glyph && t.tileId !== usedSlot0TileId);
     const r1t1Fallback = r1t1 || r1.tiles.find(t => t.char === r1.targetParts[1].glyph);
     session.dropTile(r1t1Fallback.tileId, 1);
     assert.strictEqual(session.submitAnswer().isCorrect, true);
