@@ -1,0 +1,21 @@
+{
+  "name": "KANJI QUEST – 日本語冒険",
+  "short_name": "Kanji Quest",
+  "description": "Ứng dụng học tiếng Nhật dạng Game RPG từ JLPT N5 đến N1: Kanji, Từ vựng, Ngữ pháp, Đọc/Nghe hiểu và Đề thi thử JLPT chuẩn.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1E3254",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "./assets/icon-kanji-quest.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

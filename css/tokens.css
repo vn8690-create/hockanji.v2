@@ -1,0 +1,142 @@
+/* ==========================================================================
+   KANJI QUEST – 日本語冒険
+   Unified Design System Tokens — Washi Daylight & Twilight Indigo
+   ========================================================================== */
+
+:root {
+  /* Surfaces — Washi Daylight (Default) */
+  --bg-canvas: #F7F4EC;
+  --bg-canvas-grad: radial-gradient(circle at 12% 0%, rgba(224, 108, 136, 0.08), transparent 42%),
+                    radial-gradient(circle at 88% 8%, rgba(43, 76, 126, 0.08), transparent 46%),
+                    #F7F4EC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #EFECE2;
+  --bg-elevated: #FFFDF8;
+  --bg-sidebar: #FFFDF9;
+  --border-subtle: #E3DCCB;
+  --border-strong: #C9BFA9;
+
+  /* Ink Typography */
+  --ink-primary: #1C2434;
+  --ink-secondary: #4B586E;
+  --ink-muted: #768296;
+  --ink-inverse: #FFFFFF;
+
+  /* Brand RPG Accents */
+  --brand-indigo: #2B4C7E;
+  --brand-indigo-hover: #213C66;
+  --brand-indigo-soft: rgba(43, 76, 126, 0.10);
+  --brand-vermilion: #D94E3B;
+  --brand-vermilion-soft: rgba(217, 78, 59, 0.11);
+  --brand-jade: #1F9D7A;
+  --brand-jade-soft: rgba(31, 157, 122, 0.12);
+  --brand-amber: #D98A16;
+  --brand-amber-soft: rgba(229, 154, 36, 0.14);
+  --brand-sakura: #D95B7A;
+  --brand-wisteria: #6A58CC;
+
+  /* 5 JLPT Region Palettes */
+  --region-n5: #D95B7A;
+  --region-n5-bg: #FDF1F4;
+  --region-n4: #1F9D7A;
+  --region-n4-bg: #ECF8F3;
+  --region-n3: #2B6CB0;
+  --region-n3-bg: #EDF5FD;
+  --region-n2: #C97A12;
+  --region-n2-bg: #FEF6E8;
+  --region-n1: #6A58CC;
+  --region-n1-bg: #F2EFFD;
+
+  /* Semantic Feedback */
+  --state-correct-bg: #E7F7F1;
+  --state-correct: #14755B;
+  --state-wrong-bg: #FDECEC;
+  --state-wrong: #BE3328;
+  --state-hint-bg: #FFF5E1;
+  --state-hint: #9D6208;
+
+  /* Geometry & Elevation */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 16px rgba(28, 36, 52, 0.06);
+  --shadow-card-hover: 0 8px 24px rgba(28, 36, 52, 0.10);
+  --shadow-tile: 0 3px 0 #C9BFA9, 0 6px 12px rgba(28, 36, 52, 0.08);
+  --shadow-tile-active: 0 1px 0 #C9BFA9, 0 2px 4px rgba(28, 36, 52, 0.08);
+
+  /* Layout & Touch Ergonomics */
+  --sidebar-w: 248px;
+  --topbar-h: 62px;
+  --bottom-nav-h: 68px;
+  --tap-min: 44px;
+
+  /* Typography Families */
+  --font-ui: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ja: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif;
+  --font-serif-ja: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
+}
+
+[data-theme="twilight"] {
+  --bg-canvas: #0F1624;
+  --bg-canvas-grad: radial-gradient(circle at 12% 0%, rgba(106, 88, 204, 0.18), transparent 44%),
+                    radial-gradient(circle at 88% 8%, rgba(31, 157, 122, 0.12), transparent 46%),
+                    #0F1624;
+  --bg-surface: #172133;
+  --bg-surface-soft: #1F2D45;
+  --bg-elevated: #1D2940;
+  --bg-sidebar: #131C2C;
+  --border-subtle: #2A3A56;
+  --border-strong: #3E5378;
+
+  --ink-primary: #F3F6FB;
+  --ink-secondary: #B7C5DB;
+  --ink-muted: #7F92B0;
+  --ink-inverse: #FFFFFF;
+
+  --brand-indigo: #5B8DEE;
+  --brand-indigo-hover: #709DF5;
+  --brand-indigo-soft: rgba(91, 141, 238, 0.16);
+  --brand-vermilion: #F06A57;
+  --brand-vermilion-soft: rgba(240, 106, 87, 0.16);
+  --brand-jade: #2EC99E;
+  --brand-jade-soft: rgba(46, 201, 158, 0.15);
+  --brand-amber: #F5B442;
+  --brand-amber-soft: rgba(245, 180, 66, 0.16);
+
+  --region-n5: #F27C9A;
+  --region-n5-bg: rgba(242, 124, 154, 0.14);
+  --region-n4: #2EC99E;
+  --region-n4-bg: rgba(46, 201, 158, 0.14);
+  --region-n3: #5CA4F2;
+  --region-n3-bg: rgba(92, 164, 242, 0.14);
+  --region-n2: #F5B442;
+  --region-n2-bg: rgba(245, 180, 66, 0.14);
+  --region-n1: #9B8BF4;
+  --region-n1-bg: rgba(155, 139, 244, 0.15);
+
+  --state-correct-bg: rgba(46, 201, 158, 0.16);
+  --state-correct: #5AE2B9;
+  --state-wrong-bg: rgba(240, 106, 87, 0.16);
+  --state-wrong: #FF8E80;
+  --state-hint-bg: rgba(245, 180, 66, 0.16);
+  --state-hint: #FFD075;
+
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.30);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-tile: 0 3px 0 #090E18, 0 6px 14px rgba(0, 0, 0, 0.36);
+  --shadow-tile-active: 0 1px 0 #090E18, 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

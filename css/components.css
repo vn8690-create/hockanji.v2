@@ -1,0 +1,426 @@
+/* ==========================================================================
+   KANJI QUEST — Reusable RPG UI Components
+   Cards, Buttons, Progress Bars, Kanji Square Tiles, Modals, XP Toasts
+   ========================================================================== */
+
+.kq-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.kq-card-soft {
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.kq-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.kq-section-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kq-section-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+/* Page Header Banner */
+.kq-area-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.kq-area-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kq-area-eyebrow {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-vermilion);
+}
+
+.kq-area-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+/* JLPT Level Segmented Selector */
+.kq-level-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.kq-level-tab {
+  min-width: 48px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 800;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.kq-level-tab:hover {
+  color: var(--ink-primary);
+}
+
+.kq-level-tab.active {
+  background: var(--brand-indigo);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(43, 76, 126, 0.28);
+}
+
+/* Buttons */
+.kq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 0 18px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.kq-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.kq-btn-primary {
+  background: var(--brand-indigo);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(43, 76, 126, 0.25);
+}
+
+.kq-btn-primary:hover {
+  background: var(--brand-indigo-hover);
+}
+
+.kq-btn-vermilion {
+  background: var(--brand-vermilion);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(217, 78, 59, 0.26);
+}
+
+.kq-btn-vermilion:hover {
+  filter: brightness(1.06);
+}
+
+.kq-btn-soft {
+  background: var(--bg-surface-soft);
+  color: var(--ink-primary);
+  border-color: var(--border-subtle);
+}
+
+.kq-btn-soft:hover {
+  border-color: var(--border-strong);
+}
+
+.kq-btn-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+/* Badges & Tags */
+.kq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--bg-surface-soft);
+  color: var(--ink-secondary);
+}
+
+.kq-badge.indigo { background: var(--brand-indigo-soft); color: var(--brand-indigo); }
+.kq-badge.jade { background: var(--brand-jade-soft); color: var(--brand-jade); }
+.kq-badge.amber { background: var(--brand-amber-soft); color: var(--brand-amber); }
+.kq-badge.vermilion { background: var(--brand-vermilion-soft); color: var(--brand-vermilion); }
+
+/* RPG Progress Bar (GPU-friendly scaleX) */
+.kq-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-soft);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.kq-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--brand-indigo), var(--brand-jade));
+  transition: transform 320ms var(--ease-spring);
+}
+
+.kq-bar-fill.amber {
+  background: linear-gradient(90deg, var(--brand-amber), var(--brand-vermilion));
+}
+
+/* Square Kanji Tiles & Combination Slots */
+.kq-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.kq-slot {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  border: 2px dashed var(--border-strong);
+  background: var(--bg-surface-soft);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ja);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring), background var(--dur-fast) ease;
+}
+
+.kq-slot.filled {
+  border-style: solid;
+  border-color: var(--brand-indigo);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-tile);
+}
+
+.kq-slot.drag-over {
+  border-color: var(--brand-vermilion);
+  background: var(--brand-vermilion-soft);
+  transform: scale(1.05);
+}
+
+.kq-slot.correct {
+  border-color: var(--state-correct);
+  background: var(--state-correct-bg);
+  color: var(--state-correct);
+}
+
+.kq-slot.wrong {
+  border-color: var(--state-wrong);
+  background: var(--state-wrong-bg);
+  color: var(--state-wrong);
+  animation: kqShake 240ms ease;
+}
+
+.kq-tile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.kq-tile {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-primary);
+  font-family: var(--font-ja);
+  font-size: 28px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-tile);
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.kq-tile:hover:not(:disabled) {
+  border-color: var(--brand-indigo);
+  transform: translateY(-2px);
+}
+
+.kq-tile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-tile-active);
+}
+
+.kq-tile.used {
+  opacity: 0.32;
+  transform: scale(0.94);
+  box-shadow: none;
+}
+
+.kq-tile.selected {
+  border-color: var(--brand-vermilion);
+  box-shadow: 0 0 0 3px var(--brand-vermilion-soft);
+}
+
+@keyframes kqShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Filter Inputs */
+.kq-filter-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 640px) {
+  .kq-filter-bar {
+    grid-template-columns: 1.5fr 1fr 1fr;
+  }
+}
+
+.kq-input, .kq-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+}
+
+.kq-input:focus, .kq-select:focus {
+  outline: 2px solid var(--brand-indigo-soft);
+  border-color: var(--brand-indigo);
+}
+
+/* Feedback Box */
+.kq-feedback {
+  padding: 12px 14px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: 12px;
+  border: 1px solid transparent;
+}
+
+.kq-feedback.correct {
+  background: var(--state-correct-bg);
+  color: var(--state-correct);
+  border-color: color-mix(in srgb, var(--state-correct) 25%, transparent);
+}
+
+.kq-feedback.wrong {
+  background: var(--state-wrong-bg);
+  color: var(--state-wrong);
+  border-color: color-mix(in srgb, var(--state-wrong) 25%, transparent);
+}
+
+.kq-feedback.hint {
+  background: var(--state-hint-bg);
+  color: var(--state-hint);
+  border-color: color-mix(in srgb, var(--state-hint) 25%, transparent);
+}
+
+/* Modal System */
+.kq-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 22, 36, 0.58);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.kq-modal-backdrop[hidden] {
+  display: none;
+}
+
+.kq-modal-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* XP Floating Toast */
+.kq-toast-root {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.kq-toast {
+  padding: 10px 16px;
+  border-radius: 13px;
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  animation: kqToastIn 260ms var(--ease-spring) both;
+}
+
+@keyframes kqToastIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
