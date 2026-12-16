@@ -26,6 +26,7 @@
 
     let currentLevel = 'N5';
     let searchTerm = '';
+    let visibleLimit = 36;
     let activeGameMode = null; // null | 'builder' | 'particle' | 'quiz' | 'mistake' | 'conversation'
 
     async function render(container, level, opts = {}) {
@@ -35,6 +36,7 @@
         if (nextLvl !== currentLevel) {
           currentLevel = nextLvl;
           searchTerm = '';
+          visibleLimit = 36;
         }
       }
       if (opts.openMode !== undefined) activeGameMode = opts.openMode;
@@ -66,6 +68,9 @@
           g.explanationVi.toLowerCase().includes(q);
       });
 
+      const shownItems = filtered.slice(0, visibleLimit);
+      const remainingCount = Math.max(0, filtered.length - shownItems.length);
+
       const levelTabs = ['N5', 'N4', 'N3', 'N2', 'N1'].map(lvl => `
         <button class="kq-level-tab ${lvl === currentLevel ? 'active' : ''}" data-gram-lvl="${lvl}">${lvl}</button>
       `).join('');
@@ -89,7 +94,7 @@
         </button>
       `).join('');
 
-      const grammarCardsHtml = filtered.slice(0, 36).map(g => {
+      const grammarCardsHtml = shownItems.map(g => {
         const cleanEx = g.cleanExamples[0];
         return `
           <article class="kq-grammar-card">
@@ -98,6 +103,7 @@
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="kq-grammar-pattern">${esc(g.pattern)}</span>
                   <span class="kq-badge indigo">${g.level}</span>
+                  ${g.isExpansion ? `<span class="kq-badge jade">Mở rộng ${g.level}</span>` : ''}
                 </div>
                 <div class="kq-grammar-meaning">${esc(g.meaningVi)}</div>
               </div>
@@ -115,6 +121,17 @@
         `;
       }).join('');
 
+      const expansionSub = data.stats.expansionCount > 0
+        ? ` (${data.stats.baseUniqueCount} gốc + ${data.stats.expansionCount} mở rộng)`
+        : '';
+
+      const paginationHtml = remainingCount > 0
+        ? `<div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+             <button class="kq-btn kq-btn-primary kq-btn-sm" id="kq-gram-load-more">Xem thêm (+${Math.min(36, remainingCount)} mẫu · còn ${remainingCount})</button>
+             <button class="kq-btn kq-btn-soft kq-btn-sm" id="kq-gram-show-all">Hiển thị tất cả (${filtered.length})</button>
+           </div>`
+        : '';
+
       container.innerHTML = `
         <div class="kq-area-header">
           <div class="kq-area-title-wrap">
@@ -126,7 +143,7 @@
 
         <div class="kq-card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;">
           <div>
-            <strong>${data.stats.uniqueCount} mẫu ngữ pháp duy nhất</strong> (${data.stats.cleanGameEligible} mẫu đủ ví dụ sạch · 5/5 game mode đã mở!)
+            <strong>${data.stats.uniqueCount} mẫu ngữ pháp duy nhất</strong>${expansionSub} (${data.stats.cleanGameEligible} mẫu đủ ví dụ sạch · 5/5 game mode đã mở!)
             ${data.stats.isolatedExamples > 0 ? `· <span style="color:var(--state-hint);font-weight:800;">đã cô lập ${data.stats.isolatedExamples} câu ví dụ lỗi chờ duyệt</span>` : ''}
             · Đã chơi ${snap.grammarGamesStats?.sessionsCompleted || 0} vòng
           </div>
@@ -146,12 +163,13 @@
 
         <div class="kq-section-head">
           <div>
-            <h2 class="kq-section-title">📖 Thư viện Ngữ pháp ${currentLevel} (${filtered.length}/${data.stats.uniqueCount})</h2>
+            <h2 class="kq-section-title">📖 Thư viện Ngữ pháp ${currentLevel} (hiển thị ${shownItems.length}/${filtered.length})</h2>
           </div>
           <input class="kq-input" id="kq-gram-search" style="max-width:260px;" type="search" placeholder="Tìm mẫu câu, nghĩa tiếng Việt..." value="${esc(searchTerm)}" />
         </div>
 
         <div class="kq-grammar-list">${grammarCardsHtml || '<div class="kq-card">Không tìm thấy mẫu ngữ pháp phù hợp.</div>'}</div>
+        ${paginationHtml}
       `;
 
       container.querySelectorAll('[data-gram-lvl]').forEach(btn => {
@@ -174,8 +192,17 @@
         btn.addEventListener('click', () => audioService.speakJapanese(btn.getAttribute('data-gram-speak')));
       });
 
+      container.querySelector('#kq-gram-load-more')?.addEventListener('click', () => {
+        visibleLimit += 36;
+        render(container, currentLevel);
+      });
+      container.querySelector('#kq-gram-show-all')?.addEventListener('click', () => {
+        visibleLimit = filtered.length;
+        render(container, currentLevel);
+      });
+
       const sEl = container.querySelector('#kq-gram-search');
-      if (sEl) sEl.addEventListener('input', e => { searchTerm = e.target.value; render(container, currentLevel); });
+      if (sEl) sEl.addEventListener('input', e => { searchTerm = e.target.value; visibleLimit = 36; render(container, currentLevel); });
     }
 
     return { render };

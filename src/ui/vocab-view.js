@@ -134,7 +134,7 @@
                   <span class="kq-vocab-word">${esc(v.word)}</span>
                   <span class="kq-badge indigo">${v.level}</span>
                   ${v.hanViet ? `<span class="kq-badge vermilion">${esc(v.hanViet)}</span>` : ''}
-                  ${v.isExpansion ? `<span class="kq-badge jade">Mở rộng N1</span>` : ''}
+                  ${v.isExpansion ? `<span class="kq-badge jade">Mở rộng ${v.level}</span>` : ''}
                 </div>
                 <div class="kq-vocab-kana">${esc(v.kana)} · <span style="color:var(--ink-muted);font-weight:600;">${esc(v.pos)}</span></div>
               </div>

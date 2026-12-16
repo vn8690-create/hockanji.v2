@@ -111,12 +111,28 @@
       items,
       stats: {
         rawCount: rawArray.length,
+        baseUniqueCount: items.length,
+        expansionCount: 0,
         uniqueCount: items.length,
         duplicateCount,
         cleanGameEligible: items.filter(i => i.isGameEligible).length,
         isolatedExamples: isolatedExampleCount
       }
     };
+  }
+
+  function resolveMultiExpansion() {
+    if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest.MultiLevelExpansion) {
+      return globalThis.KanjiQuest.MultiLevelExpansion;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('./multi-level-expansion.js');
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
   }
 
   function createGrammarAdapter(registry) {
@@ -127,6 +143,51 @@
       if (levelCache.has(lvlUpper)) return levelCache.get(lvlUpper);
       const raw = await registry.loadJson(`${lvlUpper.toLowerCase()}_grammar.json`);
       const normalized = normalizeGrammarList(raw, lvlUpper);
+
+      const multiExp = resolveMultiExpansion();
+      const extraList = Array.isArray(multiExp?.EXTRA_GRAMMAR?.[lvlUpper]) ? multiExp.EXTRA_GRAMMAR[lvlUpper] : [];
+      if (extraList.length > 0) {
+        const existingPatterns = new Set(normalized.items.map(g => g.pattern));
+        const lvlLower = lvlUpper.toLowerCase();
+        let added = 0;
+        extraList.forEach((rawExtra, idx) => {
+          const pattern = String(rawExtra?.grammar || '').trim();
+          if (!pattern || existingPatterns.has(pattern)) return;
+          existingPatterns.add(pattern);
+          const examples = (Array.isArray(rawExtra.examples) ? rawExtra.examples : []).map((ex, exIdx) => {
+            const jaRaw = String(ex?.ja || '').trim();
+            const vi = String(ex?.vi || '').trim();
+            const clean = isCleanJapaneseExample(jaRaw);
+            return {
+              index: exIdx,
+              jaHtml: sanitizeGrammarHtml(jaRaw),
+              jaPlain: stripRubyToPlainJa(jaRaw),
+              vi,
+              isClean: clean,
+              hasStrikeTag: false
+            };
+          });
+          const cleanExamples = examples.filter(e => e.isClean);
+          normalized.items.push({
+            id: `gram:${lvlLower}:x${String(idx + 1).padStart(3, '0')}`,
+            level: lvlUpper,
+            pattern,
+            meaningVi: String(rawExtra.meaning || '').trim(),
+            explanationVi: String(rawExtra.explanation || '').trim(),
+            examples,
+            cleanExamples,
+            isGameEligible: cleanExamples.length > 0,
+            isExpansion: true,
+            qualityFlags: [],
+            sourceRefs: [`multi-level-expansion.js#${idx}`]
+          });
+          added++;
+        });
+        normalized.stats.expansionCount = added;
+        normalized.stats.uniqueCount = normalized.items.length;
+        normalized.stats.cleanGameEligible = normalized.items.filter(i => i.isGameEligible).length;
+      }
+
       levelCache.set(lvlUpper, normalized);
       return normalized;
     }

@@ -13,11 +13,11 @@
   'use strict';
 
   const REGION_TOTALS_BASELINE = Object.freeze({
-    N5: { kanji: 99, vocab: 30, grammar: 60, reading: 24 },
-    N4: { kanji: 186, vocab: 60, grammar: 63, reading: 16 },
-    N3: { kanji: 367, vocab: 49, grammar: 114, reading: 1 },
-    N2: { kanji: 210, vocab: 120, grammar: 123, reading: 1 },
-    N1: { kanji: 254, vocab: 303, grammar: 15, reading: 1 }
+    N5: { kanji: 99, vocab: 83, grammar: 60, reading: 24 },
+    N4: { kanji: 186, vocab: 116, grammar: 63, reading: 16 },
+    N3: { kanji: 367, vocab: 129, grammar: 114, reading: 6 },
+    N2: { kanji: 210, vocab: 172, grammar: 123, reading: 6 },
+    N1: { kanji: 254, vocab: 303, grammar: 75, reading: 6 }
   });
 
   function clampPct(done, total) {

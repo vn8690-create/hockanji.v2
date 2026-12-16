@@ -156,6 +156,20 @@
     return null;
   }
 
+  function resolveMultiExpansion() {
+    if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest.MultiLevelExpansion) {
+      return globalThis.KanjiQuest.MultiLevelExpansion;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('./multi-level-expansion.js');
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   function createVocabAdapter(registry, kanjiAdapter) {
     const levelCache = new Map();
     let compoundBankPromise = null;
@@ -196,29 +210,28 @@
           .filter(x => x && x.word && x.meaning)
           .map((x, idx) => normalizeVocabItem(x, lvlUpper, idx, file, hvMap));
         baseCount = items.length;
+      }
 
-        if (lvlUpper === 'N1') {
-          const exp = resolveN1Expansion();
-          const extraVocab = Array.isArray(exp?.N1_EXTRA_VOCAB) ? exp.N1_EXTRA_VOCAB : [];
-          if (extraVocab.length > 0) {
-            const existingWords = new Set(items.map(i => i.word));
-            extraVocab.forEach((rawExtra, idx) => {
-              const w = String(rawExtra?.word || '').trim();
-              if (!w || existingWords.has(w) || !rawExtra.meaning) return;
-              existingWords.add(w);
-              const normalizedItem = normalizeVocabItem(
-                rawExtra,
-                'N1',
-                idx,
-                'n1-verified-expansion.js',
-                hvMap
-              );
-              normalizedItem.isExpansion = true;
-              items.push(normalizedItem);
-              expansionCount++;
-            });
-          }
-        }
+      const appendExtra = (extraList, sourceTag) => {
+        if (!Array.isArray(extraList) || extraList.length === 0) return;
+        const existingWords = new Set(items.map(i => i.word));
+        extraList.forEach((rawExtra, idx) => {
+          const w = String(rawExtra?.word || '').trim();
+          if (!w || existingWords.has(w) || !rawExtra.meaning) return;
+          existingWords.add(w);
+          const normalizedItem = normalizeVocabItem(rawExtra, lvlUpper, idx, sourceTag, hvMap);
+          normalizedItem.isExpansion = true;
+          items.push(normalizedItem);
+          expansionCount++;
+        });
+      };
+
+      if (lvlUpper === 'N1') {
+        const exp = resolveN1Expansion();
+        appendExtra(exp?.N1_EXTRA_VOCAB, 'n1-verified-expansion.js');
+      } else {
+        const multiExp = resolveMultiExpansion();
+        appendExtra(multiExp?.EXTRA_VOCAB?.[lvlUpper], 'multi-level-expansion.js');
       }
 
       const topicsMap = new Map();

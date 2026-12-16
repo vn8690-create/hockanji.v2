@@ -108,13 +108,13 @@ async function runTests() {
   });
 
   // 2. Content Engine — VocabAdapter
-  await test('VocabAdapter loads N5–N1 counts (incl. N1 303-word pack) and 604 verified pure-Kanji compounds', async () => {
+  await test('VocabAdapter loads N5–N1 counts (incl. multi-level & N1 packs) and 761 verified pure-Kanji compounds', async () => {
     const counts = {};
     for (const lvl of ['N5', 'N4', 'N3', 'N2', 'N1']) {
       const res = await vocabAdapter.getByLevel(lvl);
       counts[lvl] = res.stats.total;
     }
-    assert.deepEqual(counts, { N5: 30, N4: 60, N3: 49, N2: 120, N1: 303 });
+    assert.deepEqual(counts, { N5: 83, N4: 116, N3: 129, N2: 172, N1: 303 });
     const n1 = await vocabAdapter.getByLevel('N1');
     assert.equal(n1.stats.baseCount, 83, 'Base n1_moji_goi.json must remain strictly 83 items');
     assert.equal(n1.stats.expansionCount, 220, 'Verified N1 expansion must supply +220 non-overlapping vocab items');
@@ -122,12 +122,12 @@ async function runTests() {
     assert.equal(n1.stats.withCloze, 220, 'All 220 N1 expansion vocab items must produce valid cloze sentences');
 
     const compounds = await vocabAdapter.getVerifiedCompounds();
-    assert.equal(compounds.length, 604);
+    assert.equal(compounds.length, 761);
     assert.ok(compounds.every(c => /^[\u4E00-\u9FFF]{2,4}$/.test(c.word) && c.kana && c.meaningVi));
   });
 
-  // 3. Content Engine — GrammarAdapter (real integrated N5-N1 files + synthetic dedup fixture)
-  await test('GrammarAdapter validates clean N2–N3 files, isolates 14 corrupted examples, sanitizes <s>, and passes dedup fixture', async () => {
+  // 3. Content Engine — GrammarAdapter (real integrated N5-N1 files + N1 expansion + synthetic dedup fixture)
+  await test('GrammarAdapter validates clean N2–N3 files, expands N1 to 75 patterns, isolates 14 corrupted examples, sanitizes <s>, and passes dedup fixture', async () => {
     const gN5 = await grammarAdapter.getByLevel('N5');
     const gN4 = await grammarAdapter.getByLevel('N4');
     const gN3 = await grammarAdapter.getByLevel('N3');
@@ -138,11 +138,14 @@ async function runTests() {
 
     // Verify integrated real N1-N5 grammar files contain ZERO intra-level duplicates
     for (const [lvl, res] of [['N5', gN5], ['N4', gN4], ['N3', gN3], ['N2', gN2], ['N1', gN1]]) {
-      assert.equal(res.stats.rawCount, res.stats.uniqueCount, `${lvl} grammar file must have zero duplicates`);
+      assert.equal(res.stats.rawCount, res.stats.baseUniqueCount, `${lvl} grammar source file must have zero duplicates`);
       assert.equal(res.stats.duplicateCount, 0, `${lvl} grammar duplicateCount must be 0 after PR #1`);
     }
     assert.equal(gN3.stats.uniqueCount, 114);
     assert.equal(gN2.stats.uniqueCount, 123);
+    assert.equal(gN1.stats.baseUniqueCount, 15, 'Base n1_grammar.json must remain strictly 15 items');
+    assert.equal(gN1.stats.expansionCount, 60, 'Verified N1 grammar expansion must supply +60 patterns');
+    assert.equal(gN1.stats.uniqueCount, 75, 'Total N1 grammar patterns must be 75');
     assert.equal(gN3.stats.isolatedExamples + gN2.stats.isolatedExamples + gN1.stats.isolatedExamples, 14);
 
     // Dedicated synthetic fixture: verify adapter duplicate pattern merging preserves clean examples & isolates corrupted ones

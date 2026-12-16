@@ -271,6 +271,20 @@
     };
   }
 
+  function resolveMultiExpansion() {
+    if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest.MultiLevelExpansion) {
+      return globalThis.KanjiQuest.MultiLevelExpansion;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('./multi-level-expansion.js');
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   function createJLPTAdapter(registry) {
     const readingCache = new Map();
 
@@ -280,10 +294,12 @@
       const files = READING_FILES[lvlUpper] || [];
       const loaded = await Promise.all(files.map(f => registry.loadJson(f).catch(() => [])));
       const passages = [];
+      const seenIds = new Set();
       loaded.forEach((arr, fileIdx) => {
         if (!Array.isArray(arr)) return;
         arr.forEach((item, idx) => {
           const rawId = item.id || `r-${fileIdx}-${idx + 1}`;
+          seenIds.add(rawId);
           passages.push({
             id: `read:${lvlUpper.toLowerCase()}:${rawId}`,
             legacyKey: `${lvlUpper.toLowerCase()}-${rawId}`,
@@ -300,6 +316,30 @@
           });
         });
       });
+
+      const multiExp = resolveMultiExpansion();
+      const extraReadings = Array.isArray(multiExp?.EXTRA_READINGS?.[lvlUpper]) ? multiExp.EXTRA_READINGS[lvlUpper] : [];
+      extraReadings.forEach((item, idx) => {
+        const rawId = item.id || `rx-${idx + 1}`;
+        if (seenIds.has(rawId)) return;
+        seenIds.add(rawId);
+        passages.push({
+          id: `read:${lvlUpper.toLowerCase()}:${rawId}`,
+          legacyKey: `${lvlUpper.toLowerCase()}-${rawId}`,
+          level: lvlUpper,
+          type: item.type || 'Đọc hiểu',
+          title: item.title || `Bài đọc mở rộng ${idx + 1}`,
+          summary: item.summary || '',
+          minutes: item.minutes || 6,
+          passageHtml: item.passage || '',
+          passagePlainForTts: stripRubyForTts(item.passage || ''),
+          translationVi: item.translation || '',
+          questions: Array.isArray(item.questions) ? item.questions : [],
+          isExpansion: true,
+          sourceRef: `multi-level-expansion.js#${idx}`
+        });
+      });
+
       readingCache.set(lvlUpper, passages);
       return passages;
     }

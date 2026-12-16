@@ -235,7 +235,7 @@
           <div class="kq-section-head">
             <div>
               <h2 class="kq-section-title">🗺️ Bản đồ hành trình JLPT N5 → N1</h2>
-              <p class="kq-section-sub">911 Kanji duy nhất · 562 Từ vựng · 375 Mẫu ngữ pháp · 43 Bài đọc · 5 Cấp đề JLPT chuẩn</p>
+              <p class="kq-section-sub">911 Kanji duy nhất · 803 Từ vựng · 435 Mẫu ngữ pháp · 58 Bài đọc · 5 Cấp đề JLPT chuẩn</p>
             </div>
           </div>
           <div class="kq-region-map">${regionCardsHtml}</div>
