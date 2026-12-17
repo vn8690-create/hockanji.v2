@@ -43,6 +43,22 @@
     let summary = null;
     let onExitCb = null;
     let hostEl = null;
+    let rescueEvent = 'idle';
+    let rescueSeq = 0;
+
+    function getRescueWidget() {
+      return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
+    }
+
+    function renderRescueBanner(opts) {
+      const rw = getRescueWidget();
+      return rw ? rw.renderStageHtml({ ...opts, eventKey: rescueSeq }) : '';
+    }
+
+    function bindRescueBanner(rerenderFn) {
+      const rw = getRescueWidget();
+      if (rw && hostEl) rw.bindStageToggle(hostEl, rerenderFn);
+    }
 
     function persistGameReward(actionKey, reward, level, title, missedItems = []) {
       const todayKey = rewardEngine.getDateKey();
@@ -98,12 +114,27 @@
       } else if (mode === 'battle') {
         session = kanjiGamesEngine.createBattleSession({ level: currentLevel, kanjiItems: kanjiRes.items });
       }
+      rescueEvent = 'idle';
+      rescueSeq++;
       renderCurrent();
     }
 
     function renderSummaryCard(title, subtitle, reward, replayFn) {
+      const stageNames = { radical: 'Radical Puzzle', reading: 'Kanji Reading', memory: 'Kanji Memory', battle: 'Kanji Battle' };
+      const isDefeat = reward.won === false;
+      const summaryBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: stageNames[activeMode] || 'Kanji Workshop',
+        progress: isDefeat ? 0.5 : 1,
+        bossHpPct: isDefeat ? 40 : 0,
+        stepLabel: isDefeat ? 'Tái đấu' : 'Hoàn thành ải',
+        combo: reward.maxCombo || 0,
+        event: isDefeat ? 'defeat' : 'rescued'
+      });
+
       hostEl.innerHTML = `
         <section class="kq-comb-stage" id="kq-game-summary">
+          ${summaryBanner}
           <div class="kq-comb-summary-hero">
             <div class="kq-comb-stars">${reward.won === false ? '🛡️' : '★★★'}</div>
             <h2 style="margin:6px 0 4px;font-size:23px;font-weight:900;">${esc(title)}</h2>
@@ -158,8 +189,18 @@
         `;
       }).join('');
 
+      const radBanner = renderRescueBanner({
+        level: st.level,
+        stageName: 'Radical Puzzle',
+        progress: st.solved / Math.max(1, st.totalRounds),
+        stepLabel: `Ải ${st.roundIndex + 1}/${st.totalRounds}`,
+        combo: st.solved,
+        event: rescueEvent
+      });
+
       hostEl.innerHTML = `
         <section class="kq-comb-stage" id="kq-radical-stage">
+          ${radBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-rad-exit">← Xưởng Kanji</button>
             <div class="kq-comb-hud-mid">
@@ -197,28 +238,32 @@
         </section>
       `;
 
+      bindRescueBanner(renderRadical);
       hostEl.querySelector('#kq-rad-exit')?.addEventListener('click', () => { session = null; if (onExitCb) onExitCb(); });
       hostEl.querySelectorAll('[data-rad-tile]').forEach(el => {
         const tid = el.getAttribute('data-rad-tile');
-        el.addEventListener('click', () => { session.tapTile(tid); renderRadical(); });
+        el.addEventListener('click', () => { rescueEvent = 'idle'; session.tapTile(tid); renderRadical(); });
         el.addEventListener('dragstart', e => e.dataTransfer?.setData('text/plain', tid));
       });
       hostEl.querySelectorAll('[data-rad-slot]').forEach(el => {
         const idx = Number(el.getAttribute('data-rad-slot'));
-        el.addEventListener('click', () => { session.tapSlot(idx); renderRadical(); });
+        el.addEventListener('click', () => { rescueEvent = 'idle'; session.tapSlot(idx); renderRadical(); });
         el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
         el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
-        el.addEventListener('drop', e => { e.preventDefault(); const tid = e.dataTransfer?.getData('text/plain'); if (tid) { session.dropTile(tid, idx); renderRadical(); } });
+        el.addEventListener('drop', e => { e.preventDefault(); const tid = e.dataTransfer?.getData('text/plain'); if (tid) { rescueEvent = 'idle'; session.dropTile(tid, idx); renderRadical(); } });
       });
-      hostEl.querySelector('#kq-rad-hint')?.addEventListener('click', () => { session.useHint(); renderRadical(); });
-      hostEl.querySelector('#kq-rad-clear')?.addEventListener('click', () => { session.clearSlots(); renderRadical(); });
-      hostEl.querySelector('#kq-rad-reveal')?.addEventListener('click', () => { session.revealAndSkip(); renderRadical(); });
+      hostEl.querySelector('#kq-rad-hint')?.addEventListener('click', () => { rescueEvent = 'idle'; session.useHint(); renderRadical(); });
+      hostEl.querySelector('#kq-rad-clear')?.addEventListener('click', () => { rescueEvent = 'idle'; session.clearSlots(); renderRadical(); });
+      hostEl.querySelector('#kq-rad-reveal')?.addEventListener('click', () => { rescueEvent = 'fireball'; rescueSeq++; session.revealAndSkip(); renderRadical(); });
       hostEl.querySelector('#kq-rad-check')?.addEventListener('click', () => {
         const res = session.submitAnswer();
+        rescueEvent = res.isCorrect ? 'hit' : 'fireball';
+        rescueSeq++;
         if (res.isCorrect) audioService.speakJapanese(r.targetChar);
         renderRadical();
       });
       hostEl.querySelector('#kq-rad-next')?.addEventListener('click', () => {
+        rescueEvent = 'idle';
         const nxt = session.nextRound();
         if (nxt.finished) {
           const snap = storage.getMergedSnapshot();
@@ -244,8 +289,18 @@
       const q = st.current;
       const isOn = q.readingKind === 'onyomi';
 
+      const rdBanner = renderRescueBanner({
+        level: st.level,
+        stageName: 'Kanji Reading',
+        progress: st.correctCount / Math.max(1, st.total),
+        stepLabel: `Ải ${st.index + 1}/${st.total}`,
+        combo: st.combo,
+        event: rescueEvent
+      });
+
       hostEl.innerHTML = `
         <section class="kq-comb-stage" id="kq-reading-stage">
+          ${rdBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-rd-exit">← Xưởng Kanji</button>
             <div class="kq-comb-hud-mid">
@@ -297,19 +352,23 @@
         </section>
       `;
 
+      bindRescueBanner(renderReading);
       hostEl.querySelector('#kq-rd-exit')?.addEventListener('click', () => { session = null; if (onExitCb) onExitCb(); });
       hostEl.querySelectorAll('[data-rd-mode]').forEach(btn => {
         btn.addEventListener('click', () => startMode('reading', currentLevel, { subMode: btn.getAttribute('data-rd-mode') }));
       });
       hostEl.querySelectorAll('[data-rd-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
-          session.selectOption(Number(btn.getAttribute('data-rd-opt')));
+          const rRes = session.selectOption(Number(btn.getAttribute('data-rd-opt')));
+          rescueEvent = rRes?.isCorrect ? 'hit' : 'fireball';
+          rescueSeq++;
           audioService.speakJapanese(q.examples[0]?.word || q.kanji);
           renderReading();
         });
       });
       hostEl.querySelector('#kq-rd-speak')?.addEventListener('click', () => audioService.speakJapanese(q.examples[0]?.word || q.kanji));
       hostEl.querySelector('#kq-rd-next')?.addEventListener('click', () => {
+        rescueEvent = 'idle';
         const nxt = session.next();
         if (nxt.finished) {
           const snap = storage.getMergedSnapshot();
@@ -341,8 +400,18 @@
         </button>
       `).join('');
 
+      const memBanner = renderRescueBanner({
+        level: st.level,
+        stageName: 'Kanji Memory',
+        progress: st.matchedCount / Math.max(1, st.pairCount),
+        stepLabel: `${st.matchedCount}/${st.pairCount} cặp`,
+        combo: st.combo,
+        event: rescueEvent
+      });
+
       hostEl.innerHTML = `
         <section class="kq-comb-stage" id="kq-memory-stage">
+          ${memBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-mem-exit">← Xưởng Kanji</button>
             <div class="kq-comb-hud-mid">
@@ -364,6 +433,7 @@
         </section>
       `;
 
+      bindRescueBanner(renderMemory);
       hostEl.querySelector('#kq-mem-exit')?.addEventListener('click', () => { session = null; if (onExitCb) onExitCb(); });
       hostEl.querySelectorAll('[data-mem-mode]').forEach(btn => {
         btn.addEventListener('click', () => startMode('memory', currentLevel, { subMode: btn.getAttribute('data-mem-mode') }));
@@ -371,7 +441,16 @@
       hostEl.querySelectorAll('[data-mem-card]').forEach(btn => {
         btn.addEventListener('click', () => {
           const res = session.flipCard(btn.getAttribute('data-mem-card'));
-          if (res.action === 'matched' && res.pair) audioService.speakJapanese(res.pair.char);
+          if (res.action === 'matched') {
+            rescueEvent = 'hit';
+            rescueSeq++;
+            if (res.pair) audioService.speakJapanese(res.pair.char);
+          } else if (res.action === 'mismatch') {
+            rescueEvent = 'fireball';
+            rescueSeq++;
+          } else {
+            rescueEvent = 'idle';
+          }
           if (res.finished) {
             const snap = storage.getMergedSnapshot();
             summary = session.finalizeReward({ currentTotalXp: snap.totalXp, claimedSessionKeys: snap.claimedSessionKeys });
@@ -387,7 +466,7 @@
       const st = session.getState();
       if (summary) {
         renderSummaryCard(
-          summary.won ? `🏆 Đánh bại ${summary.boss.name}!` : `🛡️ Rút lui khỏi ${summary.boss.name}`,
+          summary.won ? `🏆 Đánh bại ${summary.boss.name} & Cứu Công Chúa!` : `🛡️ Rút lui khỏi ${summary.boss.name}`,
           summary.won
             ? `Chiến thắng sau ${summary.turnsPlayed} lượt · Combo tối đa ×${summary.maxCombo}`
             : `Gây sát thương tốt (${summary.correctHits}/${summary.turnsPlayed} đòn trúng) — hãy ôn lại các chữ sai và tái đấu!`,
@@ -399,9 +478,23 @@
 
       const q = st.currentQuestion;
       const heartsStr = '❤️'.repeat(st.playerHearts) + '🖤'.repeat(st.playerMaxHearts - st.playerHearts);
+      const btlProgress = Math.max(0, Math.min(1, 1 - (st.bossHpPct / 100)));
+      const btlBanner = renderRescueBanner({
+        level: st.level,
+        stageName: `Boss · ${st.boss.name}`,
+        progress: btlProgress,
+        bossHpPct: st.bossHpPct,
+        stepLabel: `HP ${st.bossHp}/${st.bossMaxHp}`,
+        combo: st.combo,
+        event: rescueEvent,
+        damageText: st.lastTurn?.type === 'crit'
+          ? `CRIT! -${st.lastTurn.damage || 35}`
+          : (st.lastTurn?.type === 'hit' ? `-${st.lastTurn.damage || 20} DMG!` : (st.lastTurn?.type === 'miss' ? '🔥 -1 TIM!' : ''))
+      });
 
       hostEl.innerHTML = `
         <section class="kq-comb-stage" id="kq-battle-stage">
+          ${btlBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-btl-exit">← Rút lui</button>
             <span class="kq-badge vermilion">⚔️ KANJI BATTLE · ${st.level}</span>
@@ -447,12 +540,15 @@
         </section>
       `;
 
+      bindRescueBanner(renderBattle);
       hostEl.querySelector('#kq-btl-exit')?.addEventListener('click', () => { session = null; if (onExitCb) onExitCb(); });
-      hostEl.querySelector('#kq-btl-shield')?.addEventListener('click', () => { session.useShield5050(); renderBattle(); });
-      hostEl.querySelector('#kq-btl-heal')?.addEventListener('click', () => { session.useHeal(); renderBattle(); });
+      hostEl.querySelector('#kq-btl-shield')?.addEventListener('click', () => { rescueEvent = 'idle'; session.useShield5050(); renderBattle(); });
+      hostEl.querySelector('#kq-btl-heal')?.addEventListener('click', () => { rescueEvent = 'idle'; session.useHeal(); renderBattle(); });
       hostEl.querySelectorAll('[data-btl-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
           const turnRes = session.answerTurn(Number(btn.getAttribute('data-btl-opt')));
+          rescueEvent = turnRes.isCorrect ? 'hit' : 'fireball';
+          rescueSeq++;
           if (turnRes.isCorrect) audioService.speakJapanese(q.kanji);
           if (session.getState().status !== 'active') {
             const snap = storage.getMergedSnapshot();

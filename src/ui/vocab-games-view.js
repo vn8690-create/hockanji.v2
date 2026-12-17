@@ -52,6 +52,22 @@
     let session = null;
     let speechRate = 0.9;
     let summaryData = null;
+    let rescueEvent = 'idle';
+    let rescueSeq = 0;
+
+    function getRescueWidget() {
+      return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
+    }
+
+    function renderRescueBanner(opts) {
+      const rw = getRescueWidget();
+      return rw ? rw.renderStageHtml({ ...opts, eventKey: rescueSeq }) : '';
+    }
+
+    function bindRescueBanner(rerenderFn) {
+      const rw = getRescueWidget();
+      if (rw && currentHost) rw.bindStageToggle(currentHost, rerenderFn);
+    }
 
     function persistReward(rew, modeKey) {
       const todayKey = rewardEngine.getDateKey();
@@ -146,8 +162,18 @@
       const s = summaryData;
       const meta = MODE_META[activeMode] || { icon: '🎉', title: 'Vocabulary World' };
       const starRow = s.stars ? `<div style="font-size:24px;letter-spacing:4px;margin-bottom:4px;">${'⭐'.repeat(s.stars)}${'☆'.repeat(3 - s.stars)}</div>` : '';
+      const summaryBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: meta.title.replace(/^\d+\.\s*/, ''),
+        progress: 1,
+        bossHpPct: 0,
+        stepLabel: `${s.solved}/${s.total}`,
+        combo: s.maxCombo,
+        event: 'rescued'
+      });
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-vocab-summary">
+          ${summaryBanner}
           <div class="kq-comb-summary-hero">
             <div style="font-size:44px;margin-bottom:6px;">${meta.icon}</div>
             ${starRow}
@@ -194,8 +220,17 @@
       }
 
       const pct = Math.round((st.matchedCount / st.totalPairs) * 100);
+      const matchBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: 'Match Word',
+        progress: st.matchedCount / Math.max(1, st.totalPairs),
+        stepLabel: `${st.matchedCount}/${st.totalPairs} cặp`,
+        combo: st.combo,
+        event: rescueEvent
+      });
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-vocab-match-stage">
+          ${matchBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-vg-exit">← Từ vựng</button>
             <div class="kq-comb-hud-center">
@@ -234,19 +269,26 @@
         </section>
       `;
 
+      bindRescueBanner(renderMatchWord);
       currentHost.querySelector('#kq-vg-exit').addEventListener('click', () => { audioService.stop(); if (currentExit) currentExit(); });
       currentHost.querySelectorAll('[data-match-left]').forEach(btn => {
         btn.addEventListener('click', () => {
           const cid = btn.getAttribute('data-match-left');
           const card = st.leftCards.find(c => c.cardId === cid);
           if (card) audioService.speakJapanese(card.word, { rate: speechRate });
-          session.selectLeft(cid);
+          const res = session.selectLeft(cid);
+          if (res?.action === 'matched') { rescueEvent = 'hit'; rescueSeq++; }
+          else if (res?.action === 'mismatch') { rescueEvent = 'fireball'; rescueSeq++; }
+          else { rescueEvent = 'idle'; }
           renderMatchWord();
         });
       });
       currentHost.querySelectorAll('[data-match-right]').forEach(btn => {
         btn.addEventListener('click', () => {
-          session.selectRight(btn.getAttribute('data-match-right'));
+          const res = session.selectRight(btn.getAttribute('data-match-right'));
+          if (res?.action === 'matched') { rescueEvent = 'hit'; rescueSeq++; }
+          else if (res?.action === 'mismatch') { rescueEvent = 'fireball'; rescueSeq++; }
+          else { rescueEvent = 'idle'; }
           renderMatchWord();
         });
       });
@@ -305,8 +347,18 @@
              </div>
            </div>`;
 
+      const mcqBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: meta.title.replace(/^\d+\.\s*/, ''),
+        progress: st.correctCount / Math.max(1, st.total),
+        stepLabel: `Ải ${st.index + 1}/${st.total}`,
+        combo: st.combo,
+        event: rescueEvent
+      });
+
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-vocab-${activeMode}-stage">
+          ${mcqBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-vg-exit">← Từ vựng</button>
             <div class="kq-comb-hud-center">
@@ -344,6 +396,7 @@
         </section>
       `;
 
+      bindRescueBanner(renderMcqVocab);
       currentHost.querySelector('#kq-vg-exit').addEventListener('click', () => { audioService.stop(); if (currentExit) currentExit(); });
       const playBtn = currentHost.querySelector('#kq-listen-play');
       if (playBtn) {
@@ -357,11 +410,13 @@
         });
       });
       const hintBtn = currentHost.querySelector('#kq-vg-hint');
-      if (hintBtn) hintBtn.addEventListener('click', () => { session.revealHint(); renderMcqVocab(); });
+      if (hintBtn) hintBtn.addEventListener('click', () => { rescueEvent = 'idle'; session.revealHint(); renderMcqVocab(); });
 
       currentHost.querySelectorAll('[data-vg-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
-          session.selectOption(Number(btn.getAttribute('data-vg-opt')));
+          const res = session.selectOption(Number(btn.getAttribute('data-vg-opt')));
+          rescueEvent = res?.isCorrect ? 'hit' : 'fireball';
+          rescueSeq++;
           audioService.speakJapanese(q.wordInfo.word, { rate: speechRate });
           renderMcqVocab();
         });
@@ -370,6 +425,7 @@
       const nextBtn = currentHost.querySelector('#kq-vg-next');
       if (nextBtn) {
         nextBtn.addEventListener('click', () => {
+          rescueEvent = 'idle';
           session.next();
           renderMcqVocab();
           const nxt = session.getState();
@@ -395,8 +451,17 @@
       }
 
       const pct = Math.round((st.matchedCount / st.pairCount) * 100);
+      const memBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: 'Word Memory',
+        progress: st.matchedCount / Math.max(1, st.pairCount),
+        stepLabel: `${st.matchedCount}/${st.pairCount} cặp`,
+        combo: st.combo,
+        event: rescueEvent
+      });
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-vocab-memory-stage">
+          ${memBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-vg-exit">← Từ vựng</button>
             <div class="kq-comb-hud-center">
@@ -425,16 +490,21 @@
         </section>
       `;
 
+      bindRescueBanner(renderWordMemory);
       currentHost.querySelector('#kq-vg-exit').addEventListener('click', () => { audioService.stop(); if (currentExit) currentExit(); });
       currentHost.querySelectorAll('[data-vmem-card]').forEach(btn => {
         btn.addEventListener('click', () => {
           const res = session.flipCard(btn.getAttribute('data-vmem-card'));
+          if (res.action === 'matched') { rescueEvent = 'hit'; rescueSeq++; }
+          else if (res.action === 'mismatch') { rescueEvent = 'fireball'; rescueSeq++; }
+          else { rescueEvent = 'idle'; }
           renderWordMemory();
           if (res.action === 'matched' && res.wordInfo) {
             audioService.speakJapanese(res.wordInfo.word, { rate: speechRate });
           } else if (res.action === 'mismatch') {
             setTimeout(() => {
               if (activeMode === 'memory' && session) {
+                rescueEvent = 'idle';
                 session.clearMismatch();
                 renderWordMemory();
               }
@@ -449,6 +519,8 @@
       activeMode = mode;
       currentLevel = String(level || 'N5').toUpperCase();
       summaryData = null;
+      rescueEvent = 'idle';
+      rescueSeq++;
       audioService.stop();
       const { items } = await vocabAdapter.getByLevel(currentLevel);
 

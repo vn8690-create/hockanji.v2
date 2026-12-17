@@ -3,7 +3,7 @@
  * Caches core app shell assets and uses stale-while-revalidate for verified JSON data
  * so Android PWA users can study N5–N1 offline without breaking live updates.
  */
-const CACHE_NAME = 'kanji-quest-v20261217-n1m08';
+const CACHE_NAME = 'kanji-quest-v20261217-mmo';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   './css/tokens.css?v=20261209-m2',
   './css/base.css?v=20261209-m2',
   './css/components.css?v=20261209-m2',
-  './css/areas.css?v=20261209-m6'
+  './css/areas.css?v=20261217-mmo'
 ];
 
 self.addEventListener('install', event => {

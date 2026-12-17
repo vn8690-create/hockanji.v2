@@ -54,6 +54,22 @@
     let session = null;
     let summaryData = null;
     let keydownBound = false;
+    let rescueEvent = 'idle';
+    let rescueSeq = 0;
+
+    function getRescueWidget() {
+      return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
+    }
+
+    function renderRescueBanner(opts) {
+      const rw = getRescueWidget();
+      return rw ? rw.renderStageHtml({ ...opts, eventKey: rescueSeq }) : '';
+    }
+
+    function bindRescueBanner(rerenderFn) {
+      const rw = getRescueWidget();
+      if (rw && currentHost) rw.bindStageToggle(currentHost, rerenderFn);
+    }
 
     function persistReward(rew, modeKey) {
       const todayKey = rewardEngine.getDateKey();
@@ -146,8 +162,18 @@
     function renderSummary() {
       const s = summaryData;
       const meta = MODE_META[activeMode] || { icon: '🎉', title: 'Grammar Arena' };
+      const summaryBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: meta.title.replace(/^\d+\.\s*/, ''),
+        progress: 1,
+        bossHpPct: 0,
+        stepLabel: `${s.solved}/${s.total}`,
+        combo: s.maxCombo,
+        event: 'rescued'
+      });
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-grammar-summary">
+          ${summaryBanner}
           <div class="kq-comb-summary-hero">
             <div style="font-size:44px;margin-bottom:6px;">${meta.icon}</div>
             <h2 style="margin:0;font-size:22px;font-weight:900;">Hoàn thành ${esc(meta.title)} (${currentLevel})!</h2>
@@ -194,9 +220,18 @@
 
       const r = st.currentRound;
       const pct = Math.round(((st.roundIndex + (st.roundLocked ? 1 : 0)) / st.totalRounds) * 100);
+      const sbBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: 'Sentence Builder',
+        progress: st.solved / Math.max(1, st.totalRounds),
+        stepLabel: `Ải ${st.roundIndex + 1}/${st.totalRounds}`,
+        combo: st.combo,
+        event: rescueEvent
+      });
 
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-grammar-builder-stage">
+          ${sbBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-gg-exit">← Ngữ pháp</button>
             <div class="kq-comb-hud-center">
@@ -247,37 +282,40 @@
         </section>
       `;
 
+      bindRescueBanner(renderSentenceBuilder);
       currentHost.querySelector('#kq-gg-exit').addEventListener('click', () => { audioService.stop(); if (currentExit) currentExit(); });
       currentHost.querySelectorAll('[data-sb-tile]').forEach(btn => {
         const tid = btn.getAttribute('data-sb-tile');
-        btn.addEventListener('click', () => { session.tapTile(tid); renderSentenceBuilder(); });
+        btn.addEventListener('click', () => { rescueEvent = 'idle'; session.tapTile(tid); renderSentenceBuilder(); });
         btn.addEventListener('dragstart', e => { e.dataTransfer?.setData('text/plain', tid); });
       });
       currentHost.querySelectorAll('[data-sb-slot]').forEach(btn => {
         const idx = Number(btn.getAttribute('data-sb-slot'));
-        btn.addEventListener('click', () => { session.tapSlot(idx); renderSentenceBuilder(); });
+        btn.addEventListener('click', () => { rescueEvent = 'idle'; session.tapSlot(idx); renderSentenceBuilder(); });
         btn.addEventListener('dragover', e => e.preventDefault());
         btn.addEventListener('drop', e => {
           e.preventDefault();
           const tid = e.dataTransfer?.getData('text/plain');
-          if (tid) { session.dropTile(tid, idx); renderSentenceBuilder(); }
+          if (tid) { rescueEvent = 'idle'; session.dropTile(tid, idx); renderSentenceBuilder(); }
         });
       });
 
       const hintBtn = currentHost.querySelector('#kq-sb-hint');
-      if (hintBtn) hintBtn.addEventListener('click', () => { session.useHint(); renderSentenceBuilder(); });
+      if (hintBtn) hintBtn.addEventListener('click', () => { rescueEvent = 'idle'; session.useHint(); renderSentenceBuilder(); });
       const clearBtn = currentHost.querySelector('#kq-sb-clear');
-      if (clearBtn) clearBtn.addEventListener('click', () => { session.clearSlots(); renderSentenceBuilder(); });
+      if (clearBtn) clearBtn.addEventListener('click', () => { rescueEvent = 'idle'; session.clearSlots(); renderSentenceBuilder(); });
       const revBtn = currentHost.querySelector('#kq-sb-reveal');
-      if (revBtn) revBtn.addEventListener('click', () => { session.revealAndSkip(); audioService.speakJapanese(r.targetSentence); renderSentenceBuilder(); });
+      if (revBtn) revBtn.addEventListener('click', () => { rescueEvent = 'fireball'; rescueSeq++; session.revealAndSkip(); audioService.speakJapanese(r.targetSentence); renderSentenceBuilder(); });
       const chkBtn = currentHost.querySelector('#kq-sb-check');
       if (chkBtn) chkBtn.addEventListener('click', () => {
         const res = session.submitAnswer();
+        rescueEvent = res.isCorrect ? 'hit' : 'fireball';
+        rescueSeq++;
         if (res.isCorrect) audioService.speakJapanese(r.targetSentence);
         renderSentenceBuilder();
       });
       const nxtBtn = currentHost.querySelector('#kq-sb-next');
-      if (nxtBtn) nxtBtn.addEventListener('click', () => { session.nextRound(); renderSentenceBuilder(); });
+      if (nxtBtn) nxtBtn.addEventListener('click', () => { rescueEvent = 'idle'; session.nextRound(); renderSentenceBuilder(); });
       bindSpeakButtons();
     }
 
@@ -321,8 +359,18 @@
              ${q.translationVi ? `<div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${esc(q.translationVi)}</div>` : ''}
            </div>`;
 
+      const mcqBanner = renderRescueBanner({
+        level: currentLevel,
+        stageName: meta.title.replace(/^\d+\.\s*/, ''),
+        progress: st.correctCount / Math.max(1, st.total),
+        stepLabel: `Ải ${st.index + 1}/${st.total}`,
+        combo: st.combo,
+        event: rescueEvent
+      });
+
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-grammar-${activeMode}-stage">
+          ${mcqBanner}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-gg-exit">← Ngữ pháp</button>
             <div class="kq-comb-hud-center">
@@ -364,16 +412,19 @@
         </section>
       `;
 
+      bindRescueBanner(renderGrammarMcq);
       currentHost.querySelector('#kq-gg-exit').addEventListener('click', () => { audioService.stop(); if (currentExit) currentExit(); });
       currentHost.querySelectorAll('[data-gg-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
           const res = session.selectOption(Number(btn.getAttribute('data-gg-opt')));
+          rescueEvent = res?.isCorrect ? 'hit' : 'fireball';
+          rescueSeq++;
           if (res?.grammarInfo?.exampleJaPlain) audioService.speakJapanese(res.grammarInfo.exampleJaPlain);
           renderGrammarMcq();
         });
       });
       const nextBtn = currentHost.querySelector('#kq-gg-next');
-      if (nextBtn) nextBtn.addEventListener('click', () => { session.next(); renderGrammarMcq(); });
+      if (nextBtn) nextBtn.addEventListener('click', () => { rescueEvent = 'idle'; session.next(); renderGrammarMcq(); });
       bindSpeakButtons();
     }
 
@@ -396,6 +447,8 @@
       activeMode = mode;
       currentLevel = String(level || 'N5').toUpperCase();
       summaryData = null;
+      rescueEvent = 'idle';
+      rescueSeq++;
       audioService.stop();
       bindKeyboardOnce();
 

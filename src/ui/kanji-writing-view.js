@@ -54,6 +54,39 @@
     let cachedRect = null;
     let currentHost = null;
     let onExitCb = null;
+    let sessionPassedCount = 0;
+    let lastRescueEvent = 'idle';
+    let rescueEventSeq = 0;
+
+    function getRescueWidget() {
+      return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
+    }
+
+    function renderWritingRescueHtml() {
+      const rw = getRescueWidget();
+      if (!rw) return '';
+      const goal = 5;
+      const prog = Math.min(1, sessionPassedCount / goal);
+      const evt = sessionPassedCount >= goal && lastRescueEvent === 'hit' ? 'rescued' : lastRescueEvent;
+      return rw.renderStageHtml({
+        level: currentLevel,
+        stageName: 'Kanji Writing',
+        progress: prog,
+        stepLabel: `Đạt ${sessionPassedCount}/${goal} chữ`,
+        combo: sessionPassedCount,
+        event: evt,
+        eventKey: rescueEventSeq,
+        damageText: lastRescueEvent === 'hit' ? '✍️ -20 DMG!' : (lastRescueEvent === 'fireball' ? '🔥 Chưa đạt nét!' : '')
+      });
+    }
+
+    function refreshWritingRescueSlot() {
+      const slot = currentHost?.querySelector('#kq-writing-rescue-slot');
+      const rw = getRescueWidget();
+      if (!slot || !rw) return;
+      slot.innerHTML = renderWritingRescueHtml();
+      rw.bindStageToggle(slot, refreshWritingRescueSlot);
+    }
 
     function stopAnim() {
       if (animTimer) {
@@ -229,6 +262,15 @@
       if (fbBox) {
         fbBox.innerHTML = `<div class="kq-feedback ${grade.passed ? 'correct' : 'wrong'}">${esc(grade.summaryVi)}</div>`;
       }
+      if (grade.passed) {
+        sessionPassedCount += 1;
+        lastRescueEvent = 'hit';
+      } else {
+        lastRescueEvent = 'fireball';
+      }
+      rescueEventSeq += 1;
+      refreshWritingRescueSlot();
+
       if (blindMode) {
         const box = currentHost?.querySelector('#kq-write-ref-box');
         if (box) box.classList.remove('is-blind');
@@ -300,6 +342,7 @@
       activeStroke = null;
       lastGrade = null;
       cachedRect = null;
+      lastRescueEvent = 'idle';
 
       const k = getCurrentKanji();
       if (!k) {
@@ -317,6 +360,7 @@
 
       container.innerHTML = `
         <section class="kq-comb-stage" id="kq-writing-stage" aria-label="Xưởng luyện viết Kanji">
+          <div id="kq-writing-rescue-slot">${renderWritingRescueHtml()}</div>
           <div class="kq-section-head">
             <div>
               <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-write-exit" style="margin-bottom:8px;">← Quay lại Xưởng Kanji</button>
@@ -393,6 +437,8 @@
         </section>
       `;
 
+      const rw = getRescueWidget();
+      if (rw) rw.bindStageToggle(container, refreshWritingRescueSlot);
       const canvas = container.querySelector('#kq-write-canvas');
       bindCanvas(canvas);
       mountKanjiVg(k.char, container.querySelector('#kq-write-svg-viewer'));

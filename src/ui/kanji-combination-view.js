@@ -53,6 +53,12 @@
     let currentHost = null;
     let onExitCallback = null;
     let keyListenerBound = false;
+    let lastRescueEvent = 'idle';
+    let rescueEventSeq = 0;
+
+    function getRescueWidget() {
+      return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
+    }
 
     function savePausedIfActive() {
       if (session && session.getState().status === 'active') {
@@ -379,8 +385,21 @@
         </div>
       `).join('');
 
+      const rw = getRescueWidget();
+      const summaryRescueHtml = rw ? rw.renderStageHtml({
+        level: summary.level,
+        stageName: 'Kanji Combination',
+        progress: 1,
+        bossHpPct: 0,
+        stepLabel: `${summary.solvedTotal}/${summary.totalRounds} từ`,
+        combo: summary.maxCombo,
+        event: 'rescued',
+        eventKey: ++rescueEventSeq
+      }) : '';
+
       container.innerHTML = `
         <section class="kq-comb-stage" id="kq-comb-summary" aria-label="Tổng kết Kanji Combination">
+          ${summaryRescueHtml}
           <div class="kq-comb-summary-hero">
             <div class="kq-comb-stars" aria-label="${summary.stars} trên 3 sao">${starsStr}</div>
             <h2 style="margin:6px 0 4px;font-size:24px;font-weight:900;">Hoàn thành Kanji Combination ${summary.level}!</h2>
@@ -494,9 +513,20 @@
         : '';
 
       const isLastRound = st.roundIndex + 1 >= st.totalRounds;
+      const rw = getRescueWidget();
+      const stageBannerHtml = rw ? rw.renderStageHtml({
+        level: st.level,
+        stageName: 'Kanji Combination',
+        progress: st.solvedTotal / Math.max(1, st.totalRounds),
+        stepLabel: `Ải ${st.roundIndex + 1}/${st.totalRounds}`,
+        combo: st.combo,
+        event: lastRescueEvent,
+        eventKey: rescueEventSeq
+      }) : '';
 
       container.innerHTML = `
         <section class="kq-comb-stage" id="kq-comb-stage" aria-label="Bàn chơi Kanji Combination">
+          ${stageBannerHtml}
           <div class="kq-comb-hud">
             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-comb-pause-exit">← Lưu & Thoát</button>
             <div class="kq-comb-hud-mid">
@@ -546,10 +576,13 @@
         </section>
       `;
 
+      if (rw) rw.bindStageToggle(container, () => renderActiveStage(container));
+
       // Bind HUD exit (auto-saves paused state)
       container.querySelector('#kq-comb-pause-exit')?.addEventListener('click', () => {
         savePausedIfActive();
         session = null;
+        lastRescueEvent = 'idle';
         showToast('Đã lưu tiến độ vòng chơi! Bạn có thể tiếp tục bất cứ lúc nào.');
         if (typeof onExitCallback === 'function') onExitCallback();
         else render(container, { level: currentLevel });
@@ -559,6 +592,7 @@
       container.querySelectorAll('[data-comb-tile]').forEach(el => {
         const tid = el.getAttribute('data-comb-tile');
         el.addEventListener('click', () => {
+          lastRescueEvent = 'idle';
           session.tapTile(tid);
           savePausedIfActive();
           render(container, { level: currentLevel, onExit: onExitCallback });
@@ -575,6 +609,7 @@
       container.querySelectorAll('[data-comb-slot]').forEach(el => {
         const idx = Number(el.getAttribute('data-comb-slot'));
         el.addEventListener('click', () => {
+          lastRescueEvent = 'idle';
           session.tapSlot(idx);
           savePausedIfActive();
           render(container, { level: currentLevel, onExit: onExitCallback });
@@ -589,6 +624,7 @@
           el.classList.remove('drag-over');
           const tid = e.dataTransfer?.getData('text/plain');
           if (tid) {
+            lastRescueEvent = 'idle';
             session.dropTileInSlot(tid, idx);
             savePausedIfActive();
             render(container, { level: currentLevel, onExit: onExitCallback });
@@ -598,21 +634,26 @@
 
       // Bind action bar
       container.querySelector('#kq-comb-hint-btn')?.addEventListener('click', () => {
+        lastRescueEvent = 'idle';
         session.useHint();
         savePausedIfActive();
         render(container, { level: currentLevel, onExit: onExitCallback });
       });
       container.querySelector('#kq-comb-undo-btn')?.addEventListener('click', () => {
+        lastRescueEvent = 'idle';
         session.undoLastSlot();
         savePausedIfActive();
         render(container, { level: currentLevel, onExit: onExitCallback });
       });
       container.querySelector('#kq-comb-clear-btn')?.addEventListener('click', () => {
+        lastRescueEvent = 'idle';
         session.clearSlots();
         savePausedIfActive();
         render(container, { level: currentLevel, onExit: onExitCallback });
       });
       container.querySelector('#kq-comb-reveal-btn')?.addEventListener('click', () => {
+        lastRescueEvent = 'fireball';
+        rescueEventSeq++;
         session.revealAnswerAndSkip();
         audioService.speakJapanese(round.targetWord);
         savePausedIfActive();
@@ -623,6 +664,8 @@
         isActionBusy = true;
         try {
           const res = session.submitAnswer();
+          lastRescueEvent = res.isCorrect ? 'hit' : 'fireball';
+          rescueEventSeq++;
           if (res.isCorrect) audioService.speakJapanese(round.targetWord);
           savePausedIfActive();
         } finally {
@@ -632,6 +675,7 @@
       });
       container.querySelector('#kq-comb-next-btn')?.addEventListener('click', () => {
         if (isActionBusy) return;
+        lastRescueEvent = 'idle';
         const nxt = session.nextRound();
         if (nxt.finished) finalizeCurrentSession();
         else savePausedIfActive();
