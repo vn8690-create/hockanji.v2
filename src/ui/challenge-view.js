@@ -23,7 +23,9 @@
   }
 
   function sanitizeExamHtml(html) {
-    return String(html || '').replace(/<(?!\/?(?:u|ruby|rt|rp|strong|br|b|em|span|p)\b)[^>]+>/gi, '');
+    return String(html || '')
+      .replace(/<(?!\/?(?:u|ruby|rt|rp|strong|br|b|em|span|p|hr|table|thead|tbody|tr|th|td|ul|ol|li)\b)[^>]+>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
   }
 
   function formatSeconds(sec) {

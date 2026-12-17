@@ -100,7 +100,7 @@
     },
     N1: {
       level: 'N1',
-      title: 'Đề thi thử JLPT N1 chuẩn (5 bộ Beta)',
+      title: 'Đề thi thử JLPT N1 chuẩn (6 bộ đề)',
       badge: '68 câu/13 Mondai/110 phút',
       questionCount: 68,
       mondaiCount: 13,
@@ -111,7 +111,8 @@
         { id: '02', label: 'N1 Beta 02 (68 câu · 110 phút)', file: 'n1_mock_02.json' },
         { id: '03', label: 'N1 Beta 03 (68 câu · 110 phút)', file: 'n1_mock_03.json' },
         { id: '04', label: 'N1 Beta 04 (68 câu · 110 phút)', file: 'n1_mock_04.json' },
-        { id: '05', label: 'N1 Beta 05 (68 câu · 110 phút)', file: 'n1_mock_05.json' }
+        { id: '05', label: 'N1 Beta 05 (68 câu · 110 phút)', file: 'n1_mock_05.json' },
+        { id: '06', label: 'N1 Thực chiến 06 (68 câu · 110 phút · Mới)', moduleKey: 'N1Mock06Expansion' }
       ],
       files: ['n1_mock_01.json', 'n1_mock_02.json', 'n1_mock_03.json', 'n1_mock_04.json', 'n1_mock_05.json']
     }
@@ -351,7 +352,18 @@
 
       if (lvlUpper === 'N1' || lvlUpper === 'N3') {
         const setObj = bp.sets.find(s => s.id === setId) || bp.sets[0];
-        const raw = await registry.loadJson(setObj.file);
+        let raw = null;
+        if (setObj.moduleKey) {
+          if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest[setObj.moduleKey]) {
+            raw = globalThis.KanjiQuest[setObj.moduleKey];
+          } else if (typeof require === 'function' && setObj.moduleKey === 'N1Mock06Expansion') {
+            raw = require('./n1-mock-06-expansion.js');
+          }
+        }
+        if (!raw && setObj.file) {
+          raw = await registry.loadJson(setObj.file);
+        }
+        if (!raw) throw new Error(`Không nạp được bộ đề ${lvlUpper}/${setObj.id}`);
         return unpackFixedSectionExam(raw, lvlUpper);
       }
 
