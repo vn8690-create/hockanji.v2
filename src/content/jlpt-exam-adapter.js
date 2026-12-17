@@ -100,7 +100,7 @@
     },
     N1: {
       level: 'N1',
-      title: 'Đề thi thử JLPT N1 chuẩn (7 bộ đề)',
+      title: 'Đề thi thử JLPT N1 chuẩn (8 bộ đề)',
       badge: '68 câu/13 Mondai/110 phút',
       questionCount: 68,
       mondaiCount: 13,
@@ -113,7 +113,8 @@
         { id: '04', label: 'N1 Beta 04 (68 câu · 110 phút)', file: 'n1_mock_04.json' },
         { id: '05', label: 'N1 Beta 05 (68 câu · 110 phút)', file: 'n1_mock_05.json' },
         { id: '06', label: 'N1 Thực chiến 06 (68 câu · 110 phút)', moduleKey: 'N1Mock06Expansion' },
-        { id: '07', label: 'N1 Thực chiến 07 (68 câu · 110 phút · Mới)', moduleKey: 'N1Mock07Expansion' }
+        { id: '07', label: 'N1 Thực chiến 07 (68 câu · 110 phút)', moduleKey: 'N1Mock07Expansion' },
+        { id: '08', label: 'N1 Thực chiến 08 (68 câu · 110 phút · Mới)', moduleKey: 'N1Mock08Expansion' }
       ],
       files: ['n1_mock_01.json', 'n1_mock_02.json', 'n1_mock_03.json', 'n1_mock_04.json', 'n1_mock_05.json']
     }
@@ -362,6 +363,8 @@
               raw = require('./n1-mock-06-expansion.js');
             } else if (setObj.moduleKey === 'N1Mock07Expansion') {
               raw = require('./n1-mock-07-expansion.js');
+            } else if (setObj.moduleKey === 'N1Mock08Expansion') {
+              raw = require('./n1-mock-08-expansion.js');
             }
           }
         }
