@@ -127,7 +127,7 @@ async function main() {
     assert.strictEqual(session.submitAnswer().status, 'incomplete');
 
     const t0 = r0.tiles.find(t => t.char === r0.targetParts[0].glyph);
-    const t1 = r0.tiles.find(t => t.char === r0.targetParts[1].glyph);
+    const t1 = r0.tiles.find(t => t.char === r0.targetParts[1].glyph && t.tileId !== t0?.tileId);
     assert.ok(t0 && t1, 'Target part tiles must be present in pool');
 
     // Place swapped if parts differ
