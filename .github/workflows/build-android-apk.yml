@@ -91,7 +91,7 @@ jobs:
           # Ensure clean Vietnamese/Japanese label in strings.xml
           STRINGS="tmp/android-app/android/app/src/main/res/values/strings.xml"
           if [ -f "$STRINGS" ]; then
-            sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">KANJI QUEST<\/string>/' "$STRINGS"
+            sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">JLPT QUEST<\/string>/' "$STRINGS"
           fi
 
       - name: 9. Build installable Android APK (assembleDebug)

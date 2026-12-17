@@ -98,7 +98,7 @@ function main() {
     name: 'kanji-quest-android',
     version: '1.0.0',
     private: true,
-    description: 'KANJI QUEST – 日本語冒険 Android Capacitor wrapper',
+    description: 'JLPT QUEST – 日本語冒険 Android Capacitor wrapper',
     dependencies: {
       '@capacitor/core': '^6.2.0',
       '@capacitor/android': '^6.2.0'
@@ -110,7 +110,7 @@ function main() {
 
   const capConfig = {
     appId: 'io.github.vn8690.kanjiquest',
-    appName: 'KANJI QUEST',
+    appName: 'JLPT QUEST',
     webDir: 'www',
     server: {
       androidScheme: 'https'
