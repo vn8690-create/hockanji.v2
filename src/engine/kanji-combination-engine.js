@@ -70,18 +70,34 @@
    * Enriches a verified compound with real Kanji component details from canonical KanjiAdapter data.
    * Never invents readings, meanings, or example sentences.
    */
+  function resolveComponentsExpansion() {
+    if (typeof globalThis !== 'undefined' && globalThis.KanjiQuest && globalThis.KanjiQuest.KanjiComponentsExpansion) {
+      return globalThis.KanjiQuest.KanjiComponentsExpansion;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('../content/kanji-components-expansion.js');
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   function buildComponentBreakdown(compound, canonicalKanjiByChar, hanVietMap) {
     const chars = Array.isArray(compound?.chars) ? compound.chars : [...String(compound?.word || '')];
+    const compExp = resolveComponentsExpansion();
     return chars.map(ch => {
       const k = canonicalKanjiByChar && canonicalKanjiByChar.get ? canonicalKanjiByChar.get(ch) : (canonicalKanjiByChar?.[ch] || null);
+      const fb = compExp ? compExp.getComponentInfo(ch) : null;
       const mappedHv = hanVietMap && hanVietMap[ch] ? String(hanVietMap[ch]).toUpperCase() : '';
       return {
         char: ch,
         kanjiId: k?.id || null,
-        hanViet: k?.hanViet || mappedHv || '',
-        meaningVi: k?.meaningVi || '',
-        onyomi: k?.onyomi || [],
-        kunyomi: k?.kunyomi || [],
+        hanViet: k?.hanViet || fb?.hanViet || mappedHv || '',
+        meaningVi: k?.meaningVi || fb?.meaningVi || '',
+        onyomi: (k?.onyomi && k.onyomi.length) ? k.onyomi : (fb?.onyomi ? [...fb.onyomi] : []),
+        kunyomi: (k?.kunyomi && k.kunyomi.length) ? k.kunyomi : (fb?.kunyomi ? [...fb.kunyomi] : []),
         kanjiExamples: (k?.examples || []).slice(0, 2)
       };
     });

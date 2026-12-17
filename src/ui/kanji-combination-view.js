@@ -309,18 +309,26 @@
 
       // Correct OR Revealed -> Full educational breakdown card!
       const isCorrect = feedback.isCorrect;
-      const compsHtml = (round.components || []).map(c => `
+      const compExp = typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.KanjiComponentsExpansion : null;
+      const compsHtml = (round.components || []).map(c => {
+        const fb = (!c.meaningVi || !c.hanViet) && compExp ? compExp.getComponentInfo(c.char) : null;
+        const hv = c.hanViet || fb?.hanViet || '';
+        const mean = c.meaningVi || fb?.meaningVi || '';
+        const onyomi = (c.onyomi && c.onyomi.length) ? c.onyomi : (fb?.onyomi || []);
+        const kunyomi = (c.kunyomi && c.kunyomi.length) ? c.kunyomi : (fb?.kunyomi || []);
+        return `
         <div class="kq-comp-chip">
           <span class="kq-comp-char">${esc(c.char)}</span>
           <div class="kq-comp-meta">
-            <div class="kq-comp-hv">${c.hanViet ? esc(c.hanViet) : 'Kanji'}</div>
-            <div class="kq-comp-meaning">${c.meaningVi ? esc(c.meaningVi) : 'Thành phần trong từ ghép'}</div>
-            ${(c.onyomi.length || c.kunyomi.length)
-              ? `<div class="kq-comp-yomi">${c.onyomi.length ? `On: ${esc(c.onyomi.slice(0, 2).join(', '))}` : ''}${c.onyomi.length && c.kunyomi.length ? ' · ' : ''}${c.kunyomi.length ? `Kun: ${esc(c.kunyomi.slice(0, 2).join(', '))}` : ''}</div>`
+            <div class="kq-comp-hv">${hv ? esc(hv) : 'Kanji'}</div>
+            <div class="kq-comp-meaning">${mean ? esc(mean) : 'Thành phần trong từ ghép'}</div>
+            ${(onyomi.length || kunyomi.length)
+              ? `<div class="kq-comp-yomi">${onyomi.length ? `On: ${esc(onyomi.slice(0, 2).join(', '))}` : ''}${onyomi.length && kunyomi.length ? ' · ' : ''}${kunyomi.length ? `Kun: ${esc(kunyomi.slice(0, 2).join(', '))}` : ''}</div>`
               : ''}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       const fallbackKanjiExamples = (round.components || [])
         .flatMap(c => c.kanjiExamples || [])
