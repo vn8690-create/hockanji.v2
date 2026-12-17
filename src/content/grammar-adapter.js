@@ -57,7 +57,7 @@
     }
 
     rawArray.forEach((raw, idx) => {
-      const pattern = String(raw?.grammar || '').trim();
+      const pattern = String(raw?.grammar || '').trim().replace(/ののは/g, 'のは');
       if (!pattern) return;
 
       const examples = (Array.isArray(raw.examples) ? raw.examples : []).map((ex, exIdx) => {

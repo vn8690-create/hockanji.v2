@@ -339,6 +339,7 @@
       const pct = Math.round(((st.index + (st.locked ? 1 : 0)) / st.total) * 100);
       const isConv = activeMode === 'conversation';
 
+      const isMistake = activeMode === 'mistake';
       const promptCard = isConv
         ? `<div class="kq-conv-card">
              <div class="kq-conv-speaker">
@@ -353,13 +354,20 @@
                <span style="font-size:12px;color:var(--ink-muted);font-weight:700;">Chọn câu trả lời tiếng Nhật tự nhiên nhất</span>
              </div>
            </div>`
-        : `<div class="kq-comb-prompt-card" style="text-align:center;">
-             <div class="kq-badge indigo" style="margin-bottom:8px;">${esc(meta.title)} · ${currentLevel}</div>
-             <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:8px;">${esc(q.prompt)}</div>
-             <div style="font-family:var(--font-ja);font-size:${activeMode === 'mistake' ? '18px' : '21px'};font-weight:800;line-height:1.9;color:var(--ink-primary);">${n5Furi ? n5Furi.annotatePlain(q.displayJa) : esc(q.displayJa)}</div>
-             ${q.subJaHtml ? `<div class="kq-grammar-ex-ja" style="margin-top:8px;font-size:15px;color:var(--ink-secondary);">${n5Furi ? n5Furi.annotateHtml(q.subJaHtml) : q.subJaHtml}</div>` : ''}
-             ${q.translationVi ? `<div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${esc(q.translationVi)}</div>` : ''}
-           </div>`;
+        : isMistake
+          ? `<div class="kq-comb-prompt-card" style="text-align:center;border:1.5px dashed rgba(217,74,56,0.45);background:linear-gradient(180deg, rgba(217,74,56,0.06), rgba(217,74,56,0.02));">
+               <div class="kq-badge vermilion" style="margin-bottom:8px;">🚨 TÌM 1 ĐOẠN BỊ SAI · ${currentLevel} (Câu cố tình cài lỗi)</div>
+               <div style="font-size:13px;font-weight:700;color:var(--ink-secondary);margin-bottom:8px;">Câu tiếng Nhật sau đang <strong>sai 1 chỗ</strong> — bấm chọn đúng <strong>1 đoạn bị sai</strong> ở dưới:</div>
+               <div style="font-family:var(--font-ja);font-size:19px;font-weight:800;line-height:2;color:var(--ink-primary);">${n5Furi ? n5Furi.annotatePlain(q.displayJa) : esc(q.displayJa)}</div>
+               ${q.translationVi ? `<div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${esc(q.translationVi)}</div>` : ''}
+             </div>`
+          : `<div class="kq-comb-prompt-card" style="text-align:center;">
+               <div class="kq-badge indigo" style="margin-bottom:8px;">${esc(meta.title)} · ${currentLevel}</div>
+               <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:8px;">${esc(q.prompt)}</div>
+               <div style="font-family:var(--font-ja);font-size:21px;font-weight:800;line-height:1.9;color:var(--ink-primary);">${n5Furi ? n5Furi.annotatePlain(q.displayJa) : esc(q.displayJa)}</div>
+               ${q.subJaHtml ? `<div class="kq-grammar-ex-ja" style="margin-top:8px;font-size:15px;color:var(--ink-secondary);">${n5Furi ? n5Furi.annotateHtml(q.subJaHtml) : q.subJaHtml}</div>` : ''}
+               ${q.translationVi ? `<div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${esc(q.translationVi)}</div>` : ''}
+             </div>`;
 
       const mcqBanner = renderRescueBanner({
         level: currentLevel,

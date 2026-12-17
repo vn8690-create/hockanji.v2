@@ -3,7 +3,7 @@
  * Caches core app shell assets and uses stale-while-revalidate for verified JSON data
  * so Android PWA users can study N5–N1 offline without breaking live updates.
  */
-const CACHE_NAME = 'kanji-quest-v20261217-n5furi';
+const CACHE_NAME = 'kanji-quest-v20261217-gramfix';
 const CORE_ASSETS = [
   './',
   './index.html',

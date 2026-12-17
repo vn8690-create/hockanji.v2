@@ -137,18 +137,21 @@
         if (pos === -1 || pos >= text.length - p.length - 1) break;
         const prev = text[pos - 1];
         const next = text[pos + p.length];
-        const after = text.slice(pos + p.length, pos + p.length + 3);
-        const before = text.slice(Math.max(0, pos - 2), pos);
+        const after = text.slice(pos + p.length, pos + p.length + 4);
+        const before = text.slice(Math.max(0, pos - 3), pos);
 
-        // Guard against matching kana that belong to copulas or non-particle lexical words
+        // Guard against matching kana that belong to copulas, demonstratives, or non-particle lexical words
         let falseHit = false;
-        if (p === 'で' && (/^(す|した|しょ|き|も|は)/.test(after) || /ん$/.test(before))) falseHit = true;
-        if (p === 'は' && (/^(じ|や|な|い)/.test(after) || /で$/.test(before))) falseHit = true;
-        if (p === 'が' && /^(っ|ん|い)/.test(after)) falseHit = true;
-        if (p === 'に' && (/^(っ|ち|ほ)/.test(after) || /の$/.test(before))) falseHit = true;
-        if (p === 'と' && /^(て|き|こ|も|り)/.test(after)) falseHit = true;
-        if (p === 'も' && /^(し|う|の|っ)/.test(after)) falseHit = true;
-        if (p === 'の' && /^(で|に|だ|み)/.test(after)) falseHit = true;
+        if (p === 'で' && (/^(す|した|しょ|き|も|は)/.test(after) || /(ん|ない|つい)$/.test(before))) falseHit = true;
+        if (p === 'は' && (/^(じ|や|な|い|ず|っ)/.test(after) || /(で|に|と|ご)$/.test(before) || (prev === 'ご' && next === 'ん'))) falseHit = true;
+        if (p === 'が' && (/^(っ|ん|い|てら)/.test(after) || (prev === 'な' && next === 'ら') || /(ひら|あり|繋)$/.test(before))) falseHit = true;
+        if (p === 'に' && (/^(っ|ち|ほ)/.test(after) || /(の|んな)$/.test(before))) falseHit = true;
+        if (p === 'と' && (/^(て|き|こ|も|り)/.test(after) || /(こ|ちゃん)$/.test(before) || (prev === 'も' && /^より/.test(after)))) falseHit = true;
+        if (p === 'も' && (/^(し|う|の|っ|と)/.test(after) || (prev === 'と' && next === 'に'))) falseHit = true;
+        if (p === 'の' && (/^(で|に|だ|み)/.test(after) || /^[こそあど]$/.test(prev) || prev === 'も')) falseHit = true;
+        if (p === 'だけ' && /いた$/.test(before)) falseHit = true;
+        if (p === 'ので' && /も$/.test(before)) falseHit = true;
+        if (p === 'から' && (/(べ|わ|ち)$/.test(before) || /^だ/.test(after))) falseHit = true;
 
         if (!falseHit && !/[。、！？「」『』（）()\s]/.test(prev) && !/[。、！？\s]/.test(next) && prev !== p && next !== p) {
           return {
@@ -426,10 +429,21 @@
     const picked = deps.questionEngine.shuffle(eligible, rng).slice(0, Math.min(count, eligible.length));
     const singlePool = ['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'も', 'の'];
     const doublePool = ['から', 'まで', 'より', 'ので', 'のに', 'ほど', 'だけ'];
+    // Exclude particles that can also be grammatically valid in the same blank (e.g. 日本へ/に, Aは/が/も, から/ので)
+    const AMBIGUOUS_DISTRACTORS = Object.freeze({
+      'へ': ['に'],
+      'に': ['へ'],
+      'は': ['が', 'も'],
+      'が': ['は', 'も'],
+      'も': ['は', 'が'],
+      'から': ['ので'],
+      'ので': ['から']
+    });
 
     const questions = picked.map((entry, idx) => {
       const p = entry.match.particle;
-      const distractorPool = (p.length === 1 ? singlePool : doublePool).filter(x => x !== p);
+      const blocked = new Set([p, ...(AMBIGUOUS_DISTRACTORS[p] || [])]);
+      const distractorPool = (p.length === 1 ? singlePool : doublePool).filter(x => !blocked.has(x));
       const built = deps.questionEngine.buildUniqueOptions(p, distractorPool, 4, rng);
       return {
         id: `gpart:${level}:${entry.g.id}:${idx}`,
