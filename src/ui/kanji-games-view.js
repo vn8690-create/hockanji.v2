@@ -45,6 +45,29 @@
     let hostEl = null;
     let rescueEvent = 'idle';
     let rescueSeq = 0;
+    let memPeekSec = 0;
+    let memPeeksLeft = 2;
+    let memPeekTimer = null;
+    let memMismatchTimer = null;
+
+    function clearMemTimers() {
+      if (memPeekTimer) { clearInterval(memPeekTimer); memPeekTimer = null; }
+      if (memMismatchTimer) { clearTimeout(memMismatchTimer); memMismatchTimer = null; }
+    }
+
+    function startMemPeek(seconds) {
+      clearMemTimers();
+      memPeekSec = seconds;
+      if (seconds <= 0) return;
+      memPeekTimer = setInterval(() => {
+        memPeekSec = Math.max(0, memPeekSec - 1);
+        if (memPeekSec <= 0) {
+          clearInterval(memPeekTimer);
+          memPeekTimer = null;
+        }
+        if (activeMode === 'memory' && session && !summary) renderMemory();
+      }, 1000);
+    }
 
     function getRescueWidget() {
       return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
@@ -98,6 +121,7 @@
     }
 
     async function startMode(mode, level, subOpts = {}) {
+      clearMemTimers();
       activeMode = mode;
       currentLevel = String(level || currentLevel).toUpperCase();
       summary = null;
@@ -111,6 +135,8 @@
       } else if (mode === 'memory') {
         if (subOpts.subMode) memorySubMode = subOpts.subMode;
         session = kanjiGamesEngine.createMemorySession({ level: currentLevel, subMode: memorySubMode, kanjiItems: kanjiRes.items, pairCount: 6 });
+        memPeeksLeft = 2;
+        startMemPeek(4);
       } else if (mode === 'battle') {
         session = kanjiGamesEngine.createBattleSession({ level: currentLevel, kanjiItems: kanjiRes.items });
       }
@@ -384,6 +410,7 @@
     function renderMemory() {
       const st = session.getState();
       if (summary) {
+        clearMemTimers();
         renderSummaryCard(
           `Hoàn thành Kanji Memory ${st.level}!`,
           `Ghép đủ ${summary.pairCount} cặp trong ${summary.moves} lượt (${summary.misses} lượt nhầm)`,
@@ -393,12 +420,25 @@
         return;
       }
 
-      const cardsHtml = st.cards.map(c => `
-        <button type="button" class="kq-mem-card ${c.flipped ? 'flipped' : ''} ${c.matched ? 'matched' : ''} ${c.side === 'kanji' ? 'is-kanji' : ''}"
-          data-mem-card="${esc(c.cardId)}" ${c.matched ? 'disabled' : ''}>
-          ${c.flipped ? esc(c.text) : '漢'}
-        </button>
-      `).join('');
+      const isPeeking = memPeekSec > 0;
+      const matchLabels = { hanviet: 'Hán Việt', meaning: 'Nghĩa', reading: 'Cách đọc' };
+      const matchLbl = matchLabels[memorySubMode] || 'Nghĩa';
+
+      const cardsHtml = st.cards.map(c => {
+        const showFace = isPeeking || c.flipped || c.matched;
+        const isKanjiSide = c.side === 'kanji';
+        const backIcon = isKanjiSide ? '漢' : (memorySubMode === 'reading' ? '音' : '🇻🇳');
+        const backLbl = isKanjiSide ? 'Kanji' : matchLbl;
+        return `
+          <button type="button" class="kq-mem-card ${showFace ? 'flipped' : ''} ${isPeeking && !c.matched ? 'is-peeking' : ''} ${c.matched ? 'matched' : ''} ${isKanjiSide ? 'is-kanji' : 'is-back-match'}"
+            data-mem-card="${esc(c.cardId)}" ${c.matched || isPeeking ? 'disabled' : ''}>
+            ${showFace
+              ? esc(c.text)
+              : `<span>${backIcon}</span><span class="kq-mem-back-lbl">${esc(backLbl)}</span>`
+            }
+          </button>
+        `;
+      }).join('');
 
       const memBanner = renderRescueBanner({
         level: st.level,
@@ -408,6 +448,16 @@
         combo: st.combo,
         event: rescueEvent
       });
+
+      const guideBar = isPeeking
+        ? `<div class="kq-mem-bar is-peeking">
+             <span>👀 Ghi nhớ nhanh vị trí các cặp thẻ! Tự úp sau <strong>${memPeekSec}s</strong>...</span>
+             <button type="button" class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-mem-skip-peek">▶ Úp thẻ & Chơi ngay</button>
+           </div>`
+        : `<div class="kq-mem-bar">
+             <span>🃏 Lật <strong>1 thẻ Xanh (Kanji)</strong> + <strong>1 thẻ Cam (${esc(matchLbl)})</strong> để ghép thành cặp khớp nhau!</span>
+             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-mem-peek-btn" ${memPeeksLeft <= 0 ? 'disabled' : ''}>👁 Soi nhanh 2s (${memPeeksLeft})</button>
+           </div>`;
 
       hostEl.innerHTML = `
         <section class="kq-comb-stage" id="kq-memory-stage">
@@ -428,18 +478,30 @@
             </div>
           </div>
 
+          ${guideBar}
+
           <div class="kq-mem-grid">${cardsHtml}</div>
           ${st.lastMatchResult?.matched ? `<div class="kq-feedback correct">✅ Khớp cặp: ${esc(st.lastMatchResult.char)} (${esc(st.lastMatchResult.hanViet)}) — ${esc(st.lastMatchResult.meaningVi)}</div>` : ''}
         </section>
       `;
 
       bindRescueBanner(renderMemory);
-      hostEl.querySelector('#kq-mem-exit')?.addEventListener('click', () => { session = null; if (onExitCb) onExitCb(); });
+      hostEl.querySelector('#kq-mem-exit')?.addEventListener('click', () => { clearMemTimers(); session = null; if (onExitCb) onExitCb(); });
+      hostEl.querySelector('#kq-mem-skip-peek')?.addEventListener('click', () => { clearMemTimers(); memPeekSec = 0; renderMemory(); });
+      hostEl.querySelector('#kq-mem-peek-btn')?.addEventListener('click', () => {
+        if (memPeeksLeft <= 0 || memPeekSec > 0) return;
+        memPeeksLeft--;
+        rescueEvent = 'idle';
+        startMemPeek(2);
+        renderMemory();
+      });
       hostEl.querySelectorAll('[data-mem-mode]').forEach(btn => {
         btn.addEventListener('click', () => startMode('memory', currentLevel, { subMode: btn.getAttribute('data-mem-mode') }));
       });
       hostEl.querySelectorAll('[data-mem-card]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (memPeekSec > 0) return;
+          if (memMismatchTimer) { clearTimeout(memMismatchTimer); memMismatchTimer = null; }
           const res = session.flipCard(btn.getAttribute('data-mem-card'));
           if (res.action === 'matched') {
             rescueEvent = 'hit';
@@ -448,10 +510,19 @@
           } else if (res.action === 'mismatch') {
             rescueEvent = 'fireball';
             rescueSeq++;
+            memMismatchTimer = setTimeout(() => {
+              memMismatchTimer = null;
+              if (activeMode === 'memory' && session && !summary) {
+                rescueEvent = 'idle';
+                session.clearMismatch();
+                renderMemory();
+              }
+            }, 850);
           } else {
             rescueEvent = 'idle';
           }
           if (res.finished) {
+            clearMemTimers();
             const snap = storage.getMergedSnapshot();
             summary = session.finalizeReward({ currentTotalXp: snap.totalXp, claimedSessionKeys: snap.claimedSessionKeys });
             persistGameReward('memory', summary, currentLevel, `Kanji Memory ${currentLevel}`);

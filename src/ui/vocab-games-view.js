@@ -54,6 +54,27 @@
     let summaryData = null;
     let rescueEvent = 'idle';
     let rescueSeq = 0;
+    let memPeekSec = 0;
+    let memPeeksLeft = 2;
+    let memPeekTimer = null;
+
+    function clearMemTimers() {
+      if (memPeekTimer) { clearInterval(memPeekTimer); memPeekTimer = null; }
+    }
+
+    function startMemPeek(seconds) {
+      clearMemTimers();
+      memPeekSec = seconds;
+      if (seconds <= 0) return;
+      memPeekTimer = setInterval(() => {
+        memPeekSec = Math.max(0, memPeekSec - 1);
+        if (memPeekSec <= 0) {
+          clearInterval(memPeekTimer);
+          memPeekTimer = null;
+        }
+        if (activeMode === 'memory' && session && !summaryData) renderWordMemory();
+      }, 1000);
+    }
 
     function getRescueWidget() {
       return typeof globalThis !== 'undefined' ? globalThis.KanjiQuest?.RescueStageWidget : null;
@@ -441,6 +462,7 @@
     function renderWordMemory() {
       const st = session.getState();
       if (st.status === 'finished') {
+        clearMemTimers();
         if (!summaryData) {
           const snap = storage.getMergedSnapshot(rewardEngine.getDateKey());
           summaryData = session.finalizeReward({ currentTotalXp: snap.totalXp, claimedSessionKeys: snap.claimedSessionKeys });
@@ -450,6 +472,7 @@
         return;
       }
 
+      const isPeeking = memPeekSec > 0;
       const pct = Math.round((st.matchedCount / st.pairCount) * 100);
       const memBanner = renderRescueBanner({
         level: currentLevel,
@@ -459,6 +482,16 @@
         combo: st.combo,
         event: rescueEvent
       });
+      const guideBar = isPeeking
+        ? `<div class="kq-mem-bar is-peeking">
+             <span>👀 Ghi nhớ nhanh vị trí các cặp từ! Tự úp sau <strong>${memPeekSec}s</strong>...</span>
+             <button type="button" class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-vmem-skip-peek">▶ Úp thẻ & Chơi ngay</button>
+           </div>`
+        : `<div class="kq-mem-bar">
+             <span>🃏 Lật <strong>1 thẻ Xanh (Từ Nhật)</strong> + <strong>1 thẻ Cam (Nghĩa Việt)</strong> để ghép thành cặp!</span>
+             <button type="button" class="kq-btn kq-btn-soft kq-btn-sm" id="kq-vmem-peek-btn" ${memPeeksLeft <= 0 ? 'disabled' : ''}>👁 Soi nhanh 2s (${memPeeksLeft})</button>
+           </div>`;
+
       currentHost.innerHTML = `
         <section class="kq-comb-stage" id="kq-vocab-memory-stage">
           ${memBanner}
@@ -474,16 +507,22 @@
             <span class="kq-badge indigo">${currentLevel}</span>
           </div>
 
+          ${guideBar}
+
           <div class="kq-mem-grid">
-            ${st.cards.map(c => `
-              <button type="button" class="kq-mem-card ${c.matched ? 'matched' : (c.flipped ? 'flipped' : '')}" data-vmem-card="${esc(c.cardId)}" ${c.matched ? 'disabled' : ''}>
-                ${c.flipped
-                  ? `<span style="font-family:${c.side === 'word' ? 'var(--font-ja)' : 'var(--font-ui)'};font-size:${c.side === 'word' ? '18px' : '12.5px'};font-weight:800;line-height:1.25;">${esc(c.text)}</span>
-                     ${c.subtext ? `<span style="font-size:10.5px;opacity:0.75;margin-top:2px;">${esc(c.subtext)}</span>` : ''}`
-                  : `<span style="font-size:20px;opacity:0.85;">語</span>`
-                }
-              </button>
-            `).join('')}
+            ${st.cards.map(c => {
+              const showFace = isPeeking || c.flipped || c.matched;
+              const isWordSide = c.side === 'word';
+              return `
+                <button type="button" class="kq-mem-card ${c.matched ? 'matched' : (showFace ? 'flipped' : '')} ${isPeeking && !c.matched ? 'is-peeking' : ''} ${isWordSide ? '' : 'is-back-match'}" data-vmem-card="${esc(c.cardId)}" ${c.matched || isPeeking ? 'disabled' : ''}>
+                  ${showFace
+                    ? `<span style="font-family:${isWordSide ? 'var(--font-ja)' : 'var(--font-ui)'};font-size:${isWordSide ? '18px' : '12.5px'};font-weight:800;line-height:1.25;">${esc(c.text)}</span>
+                       ${c.subtext ? `<span style="font-size:10.5px;opacity:0.75;margin-top:2px;">${esc(c.subtext)}</span>` : ''}`
+                    : `<span>${isWordSide ? '語' : '🇻🇳'}</span><span class="kq-mem-back-lbl">${isWordSide ? 'Từ Nhật' : 'Nghĩa Việt'}</span>`
+                  }
+                </button>
+              `;
+            }).join('')}
           </div>
 
           ${st.lastMatchResult?.matched ? renderWordBreakdownCard(st.lastMatchResult.wordInfo, true, 'Ghép cặp chính xác!') : ''}
@@ -491,9 +530,18 @@
       `;
 
       bindRescueBanner(renderWordMemory);
-      currentHost.querySelector('#kq-vg-exit').addEventListener('click', () => { audioService.stop(); if (currentExit) currentExit(); });
+      currentHost.querySelector('#kq-vg-exit').addEventListener('click', () => { clearMemTimers(); audioService.stop(); if (currentExit) currentExit(); });
+      currentHost.querySelector('#kq-vmem-skip-peek')?.addEventListener('click', () => { clearMemTimers(); memPeekSec = 0; renderWordMemory(); });
+      currentHost.querySelector('#kq-vmem-peek-btn')?.addEventListener('click', () => {
+        if (memPeeksLeft <= 0 || memPeekSec > 0) return;
+        memPeeksLeft--;
+        rescueEvent = 'idle';
+        startMemPeek(2);
+        renderWordMemory();
+      });
       currentHost.querySelectorAll('[data-vmem-card]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (memPeekSec > 0) return;
           const res = session.flipCard(btn.getAttribute('data-vmem-card'));
           if (res.action === 'matched') { rescueEvent = 'hit'; rescueSeq++; }
           else if (res.action === 'mismatch') { rescueEvent = 'fireball'; rescueSeq++; }
@@ -516,6 +564,7 @@
     }
 
     async function startMode(mode, level) {
+      clearMemTimers();
       activeMode = mode;
       currentLevel = String(level || 'N5').toUpperCase();
       summaryData = null;
@@ -537,6 +586,8 @@
         renderMcqVocab();
       } else if (mode === 'memory') {
         session = vocabGamesEngine.createWordMemorySession({ level: currentLevel, vocabItems: items, pairCount: 6 });
+        memPeeksLeft = 2;
+        startMemPeek(4);
         renderWordMemory();
       } else if (mode === 'complete') {
         session = vocabGamesEngine.createSentenceCompletionSession({ level: currentLevel, vocabItems: items, count: 6 });
