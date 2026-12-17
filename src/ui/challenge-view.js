@@ -168,6 +168,16 @@
         return `<button type="button" class="kq-exam-qpill ${cls}" data-exam-jump="${idx}" aria-label="Tới câu ${item.number}">${item.number}</button>`;
       }).join('');
 
+      const n5ExamFuri = activeExam.level === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
+      const isReadingTestQ = String(q.section || '').includes('漢字の読み方');
+      const isSpellingTestQ = String(q.section || '').includes('漢字表記');
+      const safePassageHtml = q.passageHtml
+        ? (n5ExamFuri ? n5ExamFuri.annotateHtml(sanitizeExamHtml(q.passageHtml)) : sanitizeExamHtml(q.passageHtml))
+        : '';
+      const safeQuestionHtml = n5ExamFuri
+        ? n5ExamFuri.annotateHtml(sanitizeExamHtml(q.questionHtml), { skipUnderlined: isReadingTestQ })
+        : sanitizeExamHtml(q.questionHtml);
+
       return `
         <section class="kq-runner-panel" id="kq-jlpt-exam-runner" aria-label="Đang làm đề thi JLPT">
           <div class="kq-section-head" style="margin-bottom:10px;">
@@ -175,6 +185,7 @@
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                 <span class="kq-badge indigo">${esc(activeExam.code)} · ${esc(q.section)}</span>
                 ${q.passageId ? `<span class="kq-badge jade">📑 Cụm bài đọc nguyên bản</span>` : ''}
+                ${n5ExamFuri ? `<span class="kq-badge amber">あ Furigana N5</span>` : ''}
               </div>
               <h2 class="kq-section-title" style="margin-top:6px;">Câu ${q.number} / ${activeExam.questions.length}</h2>
             </div>
@@ -184,12 +195,12 @@
             </div>
           </div>
           ${q.instruction ? `<div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:8px;font-family:var(--font-ja);">${esc(q.instruction)}</div>` : ''}
-          ${q.passageHtml ? `<div class="kq-passage-box">${sanitizeExamHtml(q.passageHtml)}</div>` : ''}
-          <div style="font-family:var(--font-ja);font-size:16.5px;font-weight:700;line-height:1.75;">${sanitizeExamHtml(q.questionHtml)}</div>
+          ${safePassageHtml ? `<div class="kq-passage-box">${safePassageHtml}</div>` : ''}
+          <div style="font-family:var(--font-ja);font-size:16.5px;font-weight:700;line-height:1.9;">${safeQuestionHtml}</div>
           <div class="kq-option-list">
             ${q.options.map((opt, oIdx) => `
               <button class="kq-option-btn ${chosenIdx === oIdx ? 'selected' : ''}" data-exam-opt="${oIdx}">
-                ${oIdx + 1}. ${esc(opt)}
+                ${oIdx + 1}. ${n5ExamFuri && !isSpellingTestQ ? n5ExamFuri.annotatePlain(opt) : esc(opt)}
               </button>
             `).join('')}
           </div>
@@ -215,16 +226,21 @@
     function renderActiveReading() {
       if (!activeReading) return '';
       const p = activeReading.passage;
+      const n5ReadFuri = p.level === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const totalQ = (p.questions || []).length;
       const answeredCount = Object.keys(activeReading.answers || {}).length;
       const allAnswered = totalQ > 0 && answeredCount >= totalQ;
       const rate = activeReading.rate || 0.9;
+      const furiCls = activeReading.showFurigana ? '' : 'kq-hide-rt';
+      const passageMarkup = n5ReadFuri
+        ? n5ReadFuri.annotateHtml(sanitizeExamHtml(p.passageHtml))
+        : sanitizeExamHtml(p.passageHtml);
       return `
-        <section class="kq-runner-panel" id="kq-reading-runner" aria-label="Bài đọc hiểu & Luyện nghe Dokkai">
+        <section class="kq-runner-panel ${furiCls}" id="kq-reading-runner" aria-label="Bài đọc hiểu & Luyện nghe Dokkai">
           <div class="kq-section-head">
             <div>
               <span class="kq-badge jade">ĐỌC & NGHE HIỂU ${p.level} · ${esc(p.type)}</span>
-              <h2 class="kq-section-title" style="margin-top:6px;">${esc(p.title)}</h2>
+              <h2 class="kq-section-title" style="margin-top:6px;">${n5ReadFuri ? n5ReadFuri.annotatePlain(p.title) : esc(p.title)}</h2>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="kq-btn kq-btn-vermilion kq-btn-sm" id="kq-read-tts">🔊 Nghe đoạn văn (${rate}×)</button>
@@ -250,7 +266,7 @@
                  <div style="font-weight:900;font-size:15px;">Chế độ Luyện Nghe (Listening Mode)</div>
                  <div style="font-size:13px;color:var(--ink-secondary);">Văn bản đang tạm ẩn để bạn tập trung nghe tiếng Nhật. Bấm <strong>🔊 Nghe đoạn văn</strong> phía trên hoặc bấm <strong>👁 Hiện bài đọc</strong> bất cứ lúc nào!</div>
                </div>`
-            : `<div class="kq-passage-box ${activeReading.showFurigana ? '' : 'kq-hide-rt'}">${sanitizeExamHtml(p.passageHtml)}</div>`
+            : `<div class="kq-passage-box">${passageMarkup}</div>`
           }
 
           ${activeReading.showTranslation ? `<div class="kq-card-soft" style="margin-bottom:14px;font-size:13.5px;"><strong>Bản dịch tiếng Việt:</strong><br/>${esc(p.translationVi)}</div>` : ''}
@@ -259,7 +275,7 @@
             const hasPicked = picked !== undefined;
             return `
               <div class="kq-card-soft" style="margin-top:10px;">
-                <div style="font-family:var(--font-ja);font-weight:800;margin-bottom:8px;">Câu ${qIdx + 1}: ${esc(q.question)}</div>
+                <div style="font-family:var(--font-ja);font-weight:800;margin-bottom:8px;line-height:1.8;">Câu ${qIdx + 1}: ${n5ReadFuri ? n5ReadFuri.annotatePlain(q.question) : esc(q.question)}</div>
                 <div class="kq-option-list">
                   ${(q.options || []).map((opt, oIdx) => {
                     let cls = '';
@@ -267,7 +283,7 @@
                       if (oIdx === q.answer) cls = 'correct';
                       else if (oIdx === picked) cls = 'wrong';
                     }
-                    return `<button class="kq-option-btn ${cls}" data-read-q="${qIdx}" data-read-opt="${oIdx}" ${hasPicked ? 'disabled' : ''}>${oIdx + 1}. ${esc(opt)}</button>`;
+                    return `<button class="kq-option-btn ${cls}" data-read-q="${qIdx}" data-read-opt="${oIdx}" ${hasPicked ? 'disabled' : ''}>${oIdx + 1}. ${n5ReadFuri ? n5ReadFuri.annotatePlain(opt) : esc(opt)}</button>`;
                   }).join('')}
                 </div>
                 ${hasPicked && q.explanation ? `<div class="kq-feedback ${picked === q.answer ? 'correct' : 'wrong'}">${esc(q.explanation)}</div>` : ''}

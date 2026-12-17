@@ -94,6 +94,7 @@
         </button>
       `).join('');
 
+      const n5Furi = currentLevel === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const grammarCardsHtml = shownItems.map(g => {
         const cleanEx = g.cleanExamples[0];
         return `
@@ -101,7 +102,7 @@
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
               <div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span class="kq-grammar-pattern">${esc(g.pattern)}</span>
+                  <span class="kq-grammar-pattern">${n5Furi ? n5Furi.annotatePlain(g.pattern) : esc(g.pattern)}</span>
                   <span class="kq-badge indigo">${g.level}</span>
                   ${g.isExpansion ? `<span class="kq-badge jade">Mở rộng ${g.level}</span>` : ''}
                 </div>
@@ -112,7 +113,7 @@
             <div class="kq-grammar-exp">${esc(g.explanationVi)}</div>
             ${cleanEx
               ? `<div class="kq-grammar-ex">
-                   <div class="kq-grammar-ex-ja">${cleanEx.jaHtml}</div>
+                   <div class="kq-grammar-ex-ja">${n5Furi ? n5Furi.annotateHtml(cleanEx.jaHtml) : cleanEx.jaHtml}</div>
                    <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:4px;">${esc(cleanEx.vi)}</div>
                  </div>`
               : `<div class="kq-feedback hint" style="margin-top:4px;padding:8px 10px;font-size:12px;">Ví dụ gốc của mẫu này đang trong danh sách chờ xác minh chất lượng (đã tự động cô lập khỏi mini-game).</div>`

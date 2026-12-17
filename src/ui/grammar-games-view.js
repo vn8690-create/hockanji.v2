@@ -218,6 +218,7 @@
         return;
       }
 
+      const n5Furi = currentLevel === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const r = st.currentRound;
       const pct = Math.round(((st.roundIndex + (st.roundLocked ? 1 : 0)) / st.totalRounds) * 100);
       const sbBanner = renderRescueBanner({
@@ -245,14 +246,14 @@
           </div>
 
           <div class="kq-comb-prompt-card" style="text-align:center;">
-            <span class="kq-badge indigo" style="font-family:var(--font-ja);margin-bottom:8px;">${esc(r.grammarInfo.pattern)} · ${esc(r.grammarInfo.meaningVi)}</span>
+            <span class="kq-badge indigo" style="font-family:var(--font-ja);margin-bottom:8px;">${n5Furi ? n5Furi.annotatePlain(r.grammarInfo.pattern) : esc(r.grammarInfo.pattern)} · ${esc(r.grammarInfo.meaningVi)}</span>
             <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:4px;">Ghép các mảnh tiếng Nhật thành câu có nghĩa:</div>
             <div style="font-size:18px;font-weight:900;color:var(--brand-indigo);">"${esc(r.grammarInfo.exampleVi)}"</div>
 
             <div class="kq-builder-slots" role="group" aria-label="Khung ghép câu tiếng Nhật">
               ${st.slotState.values.map((val, idx) => `
                 <button type="button" class="kq-builder-slot ${val ? 'filled' : ''} ${st.roundLocked ? (st.feedback?.isCorrect ? 'is-ok' : 'is-revealed') : ''}" data-sb-slot="${idx}" ${st.roundLocked ? 'disabled' : ''}>
-                  ${val ? esc(val) : `<span style="opacity:0.45;font-size:12px;">${idx + 1}</span>`}
+                  ${val ? (n5Furi ? n5Furi.annotatePlain(val) : esc(val)) : `<span style="opacity:0.45;font-size:12px;">${idx + 1}</span>`}
                 </button>
               `).join('')}
             </div>
@@ -261,7 +262,7 @@
           <div class="kq-builder-pool" aria-label="Kho mảnh câu tiếng Nhật">
             ${st.slotState.pool.map(t => `
               <button type="button" class="kq-builder-chip ${t.used ? 'used' : ''}" draggable="${!t.used && !st.roundLocked}" data-sb-tile="${esc(t.tileId)}" ${st.roundLocked ? 'disabled' : ''}>
-                ${esc(t.label)}
+                ${n5Furi ? n5Furi.annotatePlain(t.label) : esc(t.label)}
               </button>
             `).join('')}
           </div>
@@ -332,6 +333,7 @@
         return;
       }
 
+      const n5Furi = currentLevel === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const q = st.current;
       const meta = MODE_META[activeMode];
       const pct = Math.round(((st.index + (st.locked ? 1 : 0)) / st.total) * 100);
@@ -347,15 +349,15 @@
                </div>
              </div>
              <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-               <span class="kq-badge amber">💡 ${esc(q.targetPatternHint)}</span>
+               <span class="kq-badge amber">💡 ${n5Furi ? n5Furi.annotatePlain(q.targetPatternHint) : esc(q.targetPatternHint)}</span>
                <span style="font-size:12px;color:var(--ink-muted);font-weight:700;">Chọn câu trả lời tiếng Nhật tự nhiên nhất</span>
              </div>
            </div>`
         : `<div class="kq-comb-prompt-card" style="text-align:center;">
              <div class="kq-badge indigo" style="margin-bottom:8px;">${esc(meta.title)} · ${currentLevel}</div>
              <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:8px;">${esc(q.prompt)}</div>
-             <div style="font-family:var(--font-ja);font-size:${activeMode === 'mistake' ? '18px' : '21px'};font-weight:800;line-height:1.7;color:var(--ink-primary);">${esc(q.displayJa)}</div>
-             ${q.subJaHtml ? `<div class="kq-grammar-ex-ja" style="margin-top:8px;font-size:15px;color:var(--ink-secondary);">${q.subJaHtml}</div>` : ''}
+             <div style="font-family:var(--font-ja);font-size:${activeMode === 'mistake' ? '18px' : '21px'};font-weight:800;line-height:1.9;color:var(--ink-primary);">${n5Furi ? n5Furi.annotatePlain(q.displayJa) : esc(q.displayJa)}</div>
+             ${q.subJaHtml ? `<div class="kq-grammar-ex-ja" style="margin-top:8px;font-size:15px;color:var(--ink-secondary);">${n5Furi ? n5Furi.annotateHtml(q.subJaHtml) : q.subJaHtml}</div>` : ''}
              ${q.translationVi ? `<div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${esc(q.translationVi)}</div>` : ''}
            </div>`;
 
@@ -392,7 +394,7 @@
                 if (idx === q.answerIndex) cls = 'correct';
                 else if (idx === st.selectedOption) cls = 'wrong';
               }
-              return `<button type="button" class="kq-option-btn ${cls}" data-gg-opt="${idx}" ${st.locked ? 'disabled' : ''} style="font-family:var(--font-ja);">${idx + 1}. ${esc(opt)}</button>`;
+              return `<button type="button" class="kq-option-btn ${cls}" data-gg-opt="${idx}" ${st.locked ? 'disabled' : ''} style="font-family:var(--font-ja);">${idx + 1}. ${n5Furi ? n5Furi.annotatePlain(opt) : esc(opt)}</button>`;
             }).join('')}
           </div>
 

@@ -492,19 +492,24 @@
         `;
       }).join('<span class="kq-comb-plus" aria-hidden="true">+</span>');
 
-      const tilesHtml = st.slotState.pool.map((t, idx) => `
+      const n5Furi = st.level === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
+      const tilesHtml = st.slotState.pool.map((t, idx) => {
+        const rd = n5Furi ? n5Furi.getKanjiQuickReading(t.label) : '';
+        return `
         <button
           type="button"
-          class="kq-tile kq-comb-tile ${t.used ? 'used' : ''} ${t.selected ? 'selected' : ''}"
+          class="kq-tile kq-comb-tile ${rd ? 'has-furi' : ''} ${t.used ? 'used' : ''} ${t.selected ? 'selected' : ''}"
           draggable="${!t.used && !st.roundLocked}"
           data-comb-tile="${esc(t.tileId)}"
           ${st.roundLocked ? 'disabled' : ''}
-          aria-label="Ô Kanji ${esc(t.label)}"
+          aria-label="Ô Kanji ${esc(t.label)}${rd ? ` (${rd})` : ''}"
         >
           <span class="kq-tile-key" aria-hidden="true">${idx === 9 ? '0' : idx + 1}</span>
           <span>${esc(t.label)}</span>
+          ${rd ? `<span class="kq-tile-furi">${esc(rd)}</span>` : ''}
         </button>
-      `).join('');
+      `;
+      }).join('');
 
       const hintBanner = st.roundHintLevel > 0 && !st.roundLocked
         ? `<div class="kq-feedback hint" style="margin-top:8px;">

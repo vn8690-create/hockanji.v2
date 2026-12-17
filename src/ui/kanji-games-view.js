@@ -424,16 +424,18 @@
       const matchLabels = { hanviet: 'Hán Việt', meaning: 'Nghĩa', reading: 'Cách đọc' };
       const matchLbl = matchLabels[memorySubMode] || 'Nghĩa';
 
+      const n5Furi = st.level === 'N5' && memorySubMode !== 'reading' ? globalThis.KanjiQuest?.N5Furigana : null;
       const cardsHtml = st.cards.map(c => {
         const showFace = isPeeking || c.flipped || c.matched;
         const isKanjiSide = c.side === 'kanji';
         const backIcon = isKanjiSide ? '漢' : (memorySubMode === 'reading' ? '音' : '🇻🇳');
         const backLbl = isKanjiSide ? 'Kanji' : matchLbl;
+        const kReading = isKanjiSide && n5Furi ? n5Furi.getKanjiQuickReading(c.text, c.kanji) : '';
         return `
           <button type="button" class="kq-mem-card ${showFace ? 'flipped' : ''} ${isPeeking && !c.matched ? 'is-peeking' : ''} ${c.matched ? 'matched' : ''} ${isKanjiSide ? 'is-kanji' : 'is-back-match'}"
             data-mem-card="${esc(c.cardId)}" ${c.matched || isPeeking ? 'disabled' : ''}>
             ${showFace
-              ? esc(c.text)
+              ? `<span>${esc(c.text)}</span>${kReading ? `<span class="kq-mem-furi">${esc(kReading)}</span>` : ''}`
               : `<span>${backIcon}</span><span class="kq-mem-back-lbl">${esc(backLbl)}</span>`
             }
           </button>

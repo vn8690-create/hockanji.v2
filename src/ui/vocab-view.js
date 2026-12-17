@@ -124,6 +124,7 @@
       const topicOptions = `<option value="all">Tất cả chủ đề (${data.topics.length})</option>` +
         data.topics.map(t => `<option value="${esc(t.id)}" ${t.id === selectedTopic ? 'selected' : ''}>${esc(t.label)} (${t.count})</option>`).join('');
 
+      const n5Furi = currentLevel === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const vocabCardsHtml = shownItems.map(v => {
         const isMastered = masteredSet.has(v.legacyId);
         return `
@@ -146,7 +147,7 @@
             <div style="font-size:14.5px;font-weight:800;">${esc(v.meaningVi)}</div>
             ${v.hasExample
               ? `<div class="kq-vocab-ex">
-                   <div class="kq-vocab-ex-ja">${esc(v.exampleJa)}</div>
+                   <div class="kq-vocab-ex-ja">${n5Furi ? n5Furi.annotatePlain(v.exampleJa) : esc(v.exampleJa)}</div>
                    ${v.exampleVi ? `<div class="kq-vocab-ex-vi">${esc(v.exampleVi)}</div>` : ''}
                  </div>`
               : `<div style="font-size:12px;color:var(--ink-muted);font-style:italic;">Dữ liệu gốc ${v.level} chưa có câu ví dụ (được giữ nguyên trung thực, không tự bịa).</div>`

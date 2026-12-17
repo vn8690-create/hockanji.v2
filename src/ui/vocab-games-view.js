@@ -342,6 +342,7 @@
            </div>`
         : '';
 
+      const n5Furi = currentLevel === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const promptBody = isListen
         ? `<div class="kq-audio-hero">
              <button type="button" class="kq-audio-play-big" id="kq-listen-play" aria-label="Nghe phát âm tiếng Nhật">🔊</button>
@@ -358,7 +359,7 @@
                : `<div class="kq-badge indigo" style="margin-bottom:8px;">${esc(meta.title)} · ${currentLevel}</div>`
              }
              <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:8px;">${esc(q.prompt)}</div>
-             <div style="font-family:var(--font-ja);font-size:21px;font-weight:800;line-height:1.7;color:var(--ink-primary);">${esc(q.sentenceJa)}</div>
+             <div style="font-family:var(--font-ja);font-size:21px;font-weight:800;line-height:1.85;color:var(--ink-primary);">${n5Furi ? n5Furi.annotatePlain(q.sentenceJa) : esc(q.sentenceJa)}</div>
              ${q.translationHint ? `<div style="font-size:13px;color:var(--ink-secondary);margin-top:6px;">${esc(q.translationHint)}</div>` : ''}
              <div style="margin-top:10px;">
                ${st.hintRevealed
@@ -401,7 +402,8 @@
                 if (idx === q.answerIndex) cls = 'correct';
                 else if (idx === st.selectedOption) cls = 'wrong';
               }
-              return `<button type="button" class="kq-option-btn ${cls}" data-vg-opt="${idx}" ${st.locked ? 'disabled' : ''} style="font-family:var(--font-ja);">${idx + 1}. ${esc(opt)}</button>`;
+              const optHtml = n5Furi && (!isListen || st.locked) ? n5Furi.annotatePlain(opt) : esc(opt);
+              return `<button type="button" class="kq-option-btn ${cls}" data-vg-opt="${idx}" ${st.locked ? 'disabled' : ''} style="font-family:var(--font-ja);">${idx + 1}. ${optHtml}</button>`;
             }).join('')}
           </div>
 

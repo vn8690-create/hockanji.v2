@@ -146,6 +146,7 @@
         </button>
       `).join('');
 
+      const n5Furi = currentLevel === 'N5' ? globalThis.KanjiQuest?.N5Furigana : null;
       const kanjiCardsHtml = shownItems.map(k => `
         <article class="kq-kanji-card">
           <div class="kq-kanji-top">
@@ -158,7 +159,7 @@
             <span><strong>On:</strong> ${k.onyomi.length ? esc(k.onyomi.join(', ')) : '—'}</span>
             <span><strong>Kun:</strong> ${k.kunyomi.length ? esc(k.kunyomi.join(', ')) : '—'}</span>
           </div>
-          ${k.examples[0] ? `<div style="font-size:11.5px;color:var(--ink-muted);margin-top:auto;padding-top:4px;border-top:1px solid var(--border-subtle);">${esc(k.examples[0].word)} (${esc(k.examples[0].meaningVi)})</div>` : ''}
+          ${k.examples[0] ? `<div style="font-size:12px;color:var(--ink-secondary);margin-top:auto;padding-top:5px;border-top:1px solid var(--border-subtle);line-height:1.6;">${n5Furi ? n5Furi.annotatePlain(k.examples[0].word) : esc(k.examples[0].word)} (${esc(k.examples[0].meaningVi)})</div>` : ''}
         </article>
       `).join('');
 
